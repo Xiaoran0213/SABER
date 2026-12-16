@@ -30,14 +30,28 @@ repository root); `saber/paths.py` is the single resolution point.
 | Woo 2021 | Slavov Lab / SPDB | Benchmark: imputation, expansion |
 | PXD071205 | PRIDE | LFQ spike-in fold-change benchmark (Fig. 4) |
 | EasySCP liver | PRIDE PXD070185 (+ Zenodo 10.5281/zenodo.19627167) | Liver-zonation case study (Fig. 2, 5a-d, S4) |
-| Brunner 2022 | PRIDE PXD024043 | Cell-cycle case study (Fig. 5e-h, S10) |
+| Rosenberger liver | PRIDE PXD038699 | Independent liver panel for Fig. 2f,g |
+| Brunner 2022 | PRIDE PXD024043 | Cell-cycle case study (Fig. 5e–h, S9) |
 
-The registry in `configs/benchmarks/saber_benchmark.yaml` lists exactly these
-seven (`saber prepare-benchmark-data` materializes the slice). Dou 2019 and
+The registry in `configs/benchmarks/saber_benchmark.yaml` defines the benchmark preparation inputs. The `saber prepare-benchmark-data` command materializes the slice. Dou 2019 and
 Derks 2023 are not part of the manuscript; rows for them may still appear in
 historical long CSVs and are filtered out by the figure scripts.
 
 ### Case-study input folders
+
+Fig. 2f,g use `results/inputs/liver_external/rosenberger.h5ad` (400 cells ×
+3,718 proteins, standardized per protein, natural missing entries stored as
+NaN) and `features.npz` (5,835 UniProt accessions with ESM-2 650M features).
+The matrix includes the imaging-based position `obs.s_ratio` for 390 cells.
+The source study deposited its measurements under PXD038699. [Rosenberger et al.](https://doi.org/10.1038/s41592-023-02007-6)
+
+`results/source_data/case_study/liver_external/targets.csv` contains the
+2,117 expansion accessions, the EasySCP correlation with HSS and its
+adjusted P value, the relative gate 1–8 difference from Ben-Moshe
+Supplementary Table 4, and the whole-cell PC/PP log2 fold change from Kang
+Supplementary Data 1 (`Cell_DEG`). Positive scores indicate pericentral
+enrichment. Empty scores indicate unavailable or ambiguous matches.
+[EasySCP](https://www.ebi.ac.uk/pride/archive/projects/PXD070185) · [Ben-Moshe et al.](https://doi.org/10.1038/s42255-019-0109-9) · [Kang et al.](https://doi.org/10.1038/s41467-024-45751-9)
 
 - `$SABER_DATA_ROOT/easyscp_liver/` — `prepared/EasySCP_liver.h5ad` (608
   hepatocytes × 5,223 proteins, UniProt-AC var names, GSVA hepatocyte
@@ -75,12 +89,10 @@ the benchmark; `saber list-external-methods --check` verifies the setup.
 
 | File | Content |
 |---|---|
-| `source_metrics_long.csv` | the 10-seed frozen-feature benchmark campaign (Figs. 3, 4, S1, S7, S8, S11-S13) |
-| `source_metrics_grid_long.csv` | the missingness-grid arm (Fig. S2) |
-| `lfq_species_only_rows.csv` | species-only LFQ control rows (Figs. 4, S9) |
-| `source_proteome_wide_long.csv` | proteome-wide expansion + GO arm (Figs. S5, S6, S8 GO panels) |
-| `fusion_frozen_long.csv` | fused ESM-2∥scGPT prior arm (Fig. S8 fused bars, Table S5) |
-| `case_study/*.csv` | liver + Brunner metric tables (Figs. 2, 5, S10) |
+| `source_metrics_long.csv` | Ten-seed trainable benchmark campaign |
+| `source_metrics_grid_long.csv` | Trainable missingness grid |
+| `manuscript/` | Fixed tables, small arrays and schematics behind the manuscript |
+| `case_study/liver_external/` | Accession-level external measurements, per-seed profiles and gradient agreement |
+| `fusion_trainable_long.csv` and `fusion_frozen_long.csv` | Fused-prior analyses with separate trainable and frozen protocols |
 
-`artifact_path` columns are relative to the campaign outputs root
-(`seeds/seed<N>/runs/...`).
+The v1.1 Zenodo archive includes `liver_external/` with the processed matrix, ESM-2 cache, three external measurement tables, labelled targets and the twenty fitted checkpoints. Exact reconstruction commands are in the [reproduction guide](REPRODUCE.md).

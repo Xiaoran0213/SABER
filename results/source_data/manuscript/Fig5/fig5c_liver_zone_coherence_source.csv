@@ -1,0 +1,10 @@
+tier,n,method,gap_mean,gap_sd
+canonical,18,SABER,0.754,0.076
+canonical,18,raw ESM-2,0.014,
+canonical,18,omicsGMF,0.589,
+hss_markers,215,SABER,0.362,0.045
+hss_markers,215,raw ESM-2,0.006,
+hss_markers,215,omicsGMF,0.263,
+zonated,1123,SABER,0.252,0.045
+zonated,1123,raw ESM-2,0.002,
+zonated,1123,omicsGMF,0.171,

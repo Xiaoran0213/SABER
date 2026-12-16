@@ -1,0 +1,36 @@
+# Instantiated for each seed and sequence-prior condition by liver_external_expansion.py.
+project:
+  name: liver_external
+  outdir: outputs/liver_external
+  seed: 42
+data:
+  path: ${SABER_DATA_ROOT}/liver_external/rosenberger.h5ad
+  protein_features_path: ${SABER_DATA_ROOT}/liver_external/features.npz
+  batch_key: dataset
+  cell_type_key: cell_type
+  scale_mode: none
+  fill_mode: column_mean
+missing:
+  enabled: false
+  total_fraction: 0.0
+model:
+  latent_dim: 16
+  ae_h1: 128
+  ae_h2: 64
+  protein_feature_dim: 1280
+  protein_proj_dim: 256
+  protein_proj_hidden_dim: 256
+  protein_proj_dropout: 0.1
+  bilinear_with_w: true
+  trainable_protein_features: true
+training:
+  epochs: 300
+  batch_size: 32
+  lr: 0.0005
+  weight_decay: 0.01
+  val_frac: 0.05
+  device: cuda
+  lr_mult_protein_features: 1.0
+  lr_mult_protein_encoder: 1.0
+evaluation:
+  imputation: false

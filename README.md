@@ -19,16 +19,14 @@ pip install -e ".[dev,figures]"
 
 ## Configure the data roots
 
-Processed matrices, ESM-2 caches, and run outputs are not stored in this
-repository. The archived bundle containing all of them (benchmark slice,
-both case studies, precomputed PLM caches) is available at
-https://doi.org/10.5281/zenodo.23805670 — download, extract, and point the
-roots below at it. Copy `env.example` to `.saber_env` (auto-loaded,
-gitignored) or export the variables:
+For the manuscript revision, use the data DOI listed on the [v1.1 release](https://github.com/Xiaoran0213/SABER/releases/tag/v1.1). Download the archive and its checksum from Zenodo, then extract it.
 
 ```bash
-export SABER_DATA_ROOT=/path/to/proteomics
-export SABER_PLM_ROOT=/path/to/precomputed_plm
+sha256sum -c saber-data-v1.1.sha256
+tar -xzf saber-data-v1.1.tar.gz
+export SABER_DATA_ROOT="$PWD/saber-data-v1.1"
+export SABER_PLM_ROOT="$SABER_DATA_ROOT/precomputed_plm"
+(cd "$SABER_DATA_ROOT" && sha256sum -c MANIFEST.sha256)
 ```
 
 Optional: `SABER_EXTERNAL_REPOS` (upstream clones of the external
@@ -39,16 +37,13 @@ baselines; the adapters themselves ship under `external_adapters/`, see
 
 ## Regenerate the figures
 
-From the shipped tables, no training (Figs. 3, 4, S1-S3, S7-S9, S11-S13):
+The following command recreates the quantitative panels for Figs. 2–5 and S1–S12 from the distributed data and places the two editable schematics alongside the plots.
 
 ```bash
 python scripts/plot_all.py --run results
 ```
 
-Full campaigns (liver + Brunner case studies, missingness grid, proteome-wide,
-prior ablation): [docs/REPRODUCE.md](docs/REPRODUCE.md) gives every chain,
-per figure, with [docs/FIGURE_MAP.md](docs/FIGURE_MAP.md) as the panel-level
-map.
+The output directory is `figures/manuscript/`. The [reproduction guide](docs/REPRODUCE.md) covers retraining and checkpoint-based scoring. The [figure map](docs/FIGURE_MAP.md) identifies the measurements underlying each panel.
 
 ## Train
 
@@ -71,12 +66,9 @@ saber train-expansion --config configs/templates/expansion_base.yaml
 
 Case studies use `configs/case_study/` + `scripts/case_study/`:
 
-- Liver zonation (Fig. 2, 5a-d): `run_case_study.py` (expansion tiers incl.
-  the axis-holdout variants, then cellembed), then the metrics scripts.
-- Brunner cell cycle (Fig. 5e-h, S10): the axis-holdout chain
-  `realimpute_axisholdout.py --dataset brunner` → `brunner_metrics_axisholdout.py`
-  → `scripts/figures/fig5ef_brunner_axisholdout.py`.
-
+- EasySCP protein hold-outs (Fig. 2b–e) use `scripts/case_study/liver_holdout.py`.
+- Rosenberger external validation (Fig. 2f,g) uses `scripts/case_study/liver_external_expansion.py`.
+- Liver and HeLa gap-filling (Fig. 5 and Fig. S9) use the reduced-panel fits and retain measured values when scoring.
 
 ## Tests
 
@@ -84,7 +76,7 @@ Case studies use `configs/case_study/` + `scripts/case_study/`:
 pytest -q
 ```
 
-These check model shapes, the frozen-prior contract, config rules, evaluation
+These check model shapes, trainable and frozen feature settings, config rules, evaluation
 helpers, and the environment-variable path contract. They are not manuscript
 results.
 
@@ -92,7 +84,7 @@ results.
 
 ```text
 saber/                 model, training, data, evaluation, CLI, portable paths
-configs/benchmarks/    dataset registry (7 manuscript datasets)
+configs/benchmarks/    benchmark dataset registry
 configs/templates/     imputation and expansion YAML
 configs/case_study/    liver + Brunner configs (per-seed variants are generated)
 scripts/               campaign drivers, case-study chains, figure scripts

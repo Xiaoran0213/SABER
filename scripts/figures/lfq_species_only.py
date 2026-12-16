@@ -13,7 +13,7 @@ cleanly with source_metrics_long.csv (method='species_mean', one row per seed).
 
 Usage:
   conda run -n saber python scripts/figures/lfq_species_only.py \
-      --run paper_benchmark_20260801_final_10seed [--merge]
+      --run paper_benchmark_20260810_trainable [--merge]
 
 --merge appends/updates the species_mean rows in the run's
 source_data/source_metrics_long.csv (dedup on task,dataset,method,lfq_subset,seed).
@@ -87,7 +87,7 @@ def evaluate_seed(run_dir: Path, seed_dir: str) -> list[dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--run", default="paper_benchmark_20260801_final_10seed")
+    ap.add_argument("--run", default="paper_benchmark_20260810_trainable")
     ap.add_argument("--seeds", nargs="*", default=["seed42", "seed123", "seed2024", "seed2025",
                                                     "seed7", "seed2026", "seed2027", "seed2028",
                                                     "seed2029", "seed2030"],

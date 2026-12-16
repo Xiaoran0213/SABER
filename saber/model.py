@@ -24,7 +24,7 @@ class SABER(nn.Module):
         protein_proj_hidden_dim: int = 256,
         protein_proj_dropout: float = 0.1,
         bilinear_with_w: bool = True,
-        trainable_protein_features: bool = False,
+        trainable_protein_features: bool = True,
     ) -> None:
         super().__init__()
         if protein_features.ndim != 2:

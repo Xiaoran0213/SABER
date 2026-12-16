@@ -34,7 +34,7 @@ from saber.paths import campaign_run_dir, figures_root  # noqa: E402
 
 # Default campaign run for all figure scripts; override per invocation with
 # --run (configure() below, called by each script's main()).
-DEFAULT_RUN = "paper_benchmark_20260801_final_10seed"
+DEFAULT_RUN = "paper_benchmark_20260810_trainable"
 RUN = DEFAULT_RUN
 OUT_ROOT = campaign_run_dir(RUN)
 SOURCE_LONG = OUT_ROOT / "source_data" / "source_metrics_long.csv"

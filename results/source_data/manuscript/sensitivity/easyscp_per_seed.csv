@@ -1,0 +1,361 @@
+protocol,tier,seed,method,r
+manuscript,canonical,0,PLM-kNN,0.22095137940307646
+manuscript,canonical,0,PLM-ridge,0.20797496077036887
+manuscript,canonical,0,SABER,0.3519262112336836
+manuscript,canonical,0,SABER no PLM,0.016321905539973553
+manuscript,canonical,1,PLM-kNN,0.2686781412744214
+manuscript,canonical,1,PLM-ridge,0.2652246134598935
+manuscript,canonical,1,SABER,0.3833456519985733
+manuscript,canonical,1,SABER no PLM,-0.08143828350019819
+manuscript,canonical,2,PLM-kNN,0.2655687271113046
+manuscript,canonical,2,PLM-ridge,0.22680183121031006
+manuscript,canonical,2,SABER,0.2699593332002903
+manuscript,canonical,2,SABER no PLM,-0.06553891548041653
+manuscript,canonical,3,PLM-kNN,0.23740531479819524
+manuscript,canonical,3,PLM-ridge,0.22134892208625592
+manuscript,canonical,3,SABER,0.31498913585052024
+manuscript,canonical,3,SABER no PLM,-0.037158632571273977
+manuscript,canonical,4,PLM-kNN,0.22203486095333905
+manuscript,canonical,4,PLM-ridge,0.24753721561936715
+manuscript,canonical,4,SABER,0.3590470611781151
+manuscript,canonical,4,SABER no PLM,-0.11661138694794554
+manuscript,canonical,7,PLM-kNN,0.2696514228587183
+manuscript,canonical,7,PLM-ridge,0.24224309084076154
+manuscript,canonical,7,SABER,0.2716770037515048
+manuscript,canonical,7,SABER no PLM,-0.0880080636595929
+manuscript,canonical,42,PLM-kNN,0.2783323931734128
+manuscript,canonical,42,PLM-ridge,0.25436360293971416
+manuscript,canonical,42,SABER,0.358467162418766
+manuscript,canonical,42,SABER no PLM,-0.12444353722736048
+manuscript,canonical,123,PLM-kNN,0.23352379524495298
+manuscript,canonical,123,PLM-ridge,0.2815378556999281
+manuscript,canonical,123,SABER,0.36469259834694223
+manuscript,canonical,123,SABER no PLM,-0.06655895965074946
+manuscript,canonical,2024,PLM-kNN,0.2586014417607366
+manuscript,canonical,2024,PLM-ridge,0.25025610054427827
+manuscript,canonical,2024,SABER,0.3050357375329351
+manuscript,canonical,2024,SABER no PLM,-0.08805926693603071
+manuscript,canonical,2025,PLM-kNN,0.2333474073835614
+manuscript,canonical,2025,PLM-ridge,0.21621395398353585
+manuscript,canonical,2025,SABER,0.27030212843163376
+manuscript,canonical,2025,SABER no PLM,-0.0351402222399977
+manuscript,hss_markers,0,PLM-kNN,0.1980953654344681
+manuscript,hss_markers,0,PLM-ridge,0.20635552782464509
+manuscript,hss_markers,0,SABER,0.26323763511670745
+manuscript,hss_markers,0,SABER no PLM,-0.044680361844512205
+manuscript,hss_markers,1,PLM-kNN,0.19561937332212112
+manuscript,hss_markers,1,PLM-ridge,0.22110699915589296
+manuscript,hss_markers,1,SABER,0.26091264179667306
+manuscript,hss_markers,1,SABER no PLM,-0.06144566961914183
+manuscript,hss_markers,2,PLM-kNN,0.19318177687510768
+manuscript,hss_markers,2,PLM-ridge,0.20221817128185748
+manuscript,hss_markers,2,SABER,0.2719555781198313
+manuscript,hss_markers,2,SABER no PLM,-0.04373777383724255
+manuscript,hss_markers,3,PLM-kNN,0.19245702565009787
+manuscript,hss_markers,3,PLM-ridge,0.20982871849443735
+manuscript,hss_markers,3,SABER,0.3086893347638013
+manuscript,hss_markers,3,SABER no PLM,-0.048187800230001396
+manuscript,hss_markers,4,PLM-kNN,0.19871987627283175
+manuscript,hss_markers,4,PLM-ridge,0.213248456255922
+manuscript,hss_markers,4,SABER,0.2813794585996277
+manuscript,hss_markers,4,SABER no PLM,-0.060399732923440974
+manuscript,hss_markers,7,PLM-kNN,0.18787656902811942
+manuscript,hss_markers,7,PLM-ridge,0.20154774445868792
+manuscript,hss_markers,7,SABER,0.25448146459183724
+manuscript,hss_markers,7,SABER no PLM,-0.044749796370611404
+manuscript,hss_markers,42,PLM-kNN,0.18368284208179456
+manuscript,hss_markers,42,PLM-ridge,0.20779104526796138
+manuscript,hss_markers,42,SABER,0.2913321310457816
+manuscript,hss_markers,42,SABER no PLM,-0.06911087014629201
+manuscript,hss_markers,123,PLM-kNN,0.20412725576677176
+manuscript,hss_markers,123,PLM-ridge,0.21601198269581937
+manuscript,hss_markers,123,SABER,0.306151910925883
+manuscript,hss_markers,123,SABER no PLM,-0.06242896471082252
+manuscript,hss_markers,2024,PLM-kNN,0.2039022879682278
+manuscript,hss_markers,2024,PLM-ridge,0.21074450381838364
+manuscript,hss_markers,2024,SABER,0.2675760929935286
+manuscript,hss_markers,2024,SABER no PLM,-0.06769244001691509
+manuscript,hss_markers,2025,PLM-kNN,0.19143554563757864
+manuscript,hss_markers,2025,PLM-ridge,0.20911182786701638
+manuscript,hss_markers,2025,SABER,0.2309819074054873
+manuscript,hss_markers,2025,SABER no PLM,-0.05174182138988857
+manuscript,zonated,0,PLM-kNN,0.052832216715124954
+manuscript,zonated,0,PLM-ridge,0.07230127311144646
+manuscript,zonated,0,SABER,0.2126091992553828
+manuscript,zonated,0,SABER no PLM,0.021598956378893856
+manuscript,zonated,1,PLM-kNN,0.052420086908096734
+manuscript,zonated,1,PLM-ridge,0.0762757492662182
+manuscript,zonated,1,SABER,0.22357985641672035
+manuscript,zonated,1,SABER no PLM,0.014093893030439595
+manuscript,zonated,2,PLM-kNN,0.053887492251540346
+manuscript,zonated,2,PLM-ridge,0.07231288049423236
+manuscript,zonated,2,SABER,0.21692409086338535
+manuscript,zonated,2,SABER no PLM,0.02014627010411832
+manuscript,zonated,3,PLM-kNN,0.05778593929321309
+manuscript,zonated,3,PLM-ridge,0.07282685721725507
+manuscript,zonated,3,SABER,0.20934622489995253
+manuscript,zonated,3,SABER no PLM,0.016234533609972693
+manuscript,zonated,4,PLM-kNN,0.05737023708740685
+manuscript,zonated,4,PLM-ridge,0.07102583432939143
+manuscript,zonated,4,SABER,0.20899869175033692
+manuscript,zonated,4,SABER no PLM,0.004545190795038654
+manuscript,zonated,7,PLM-kNN,0.047667015488565945
+manuscript,zonated,7,PLM-ridge,0.06721563540027556
+manuscript,zonated,7,SABER,0.20130851296077762
+manuscript,zonated,7,SABER no PLM,0.008905355942476927
+manuscript,zonated,42,PLM-kNN,0.059171015576727916
+manuscript,zonated,42,PLM-ridge,0.07407952255224386
+manuscript,zonated,42,SABER,0.21272840078806995
+manuscript,zonated,42,SABER no PLM,0.007659748887716016
+manuscript,zonated,123,PLM-kNN,0.05683272310138331
+manuscript,zonated,123,PLM-ridge,0.06838933548891471
+manuscript,zonated,123,SABER,0.2080722669957263
+manuscript,zonated,123,SABER no PLM,0.019951524715122935
+manuscript,zonated,2024,PLM-kNN,0.05525365450497471
+manuscript,zonated,2024,PLM-ridge,0.07503077521349774
+manuscript,zonated,2024,SABER,0.20413170485152307
+manuscript,zonated,2024,SABER no PLM,0.0024441255965789582
+manuscript,zonated,2025,PLM-kNN,0.06031532024171119
+manuscript,zonated,2025,PLM-ridge,0.08010837908638241
+manuscript,zonated,2025,SABER,0.21262666467693667
+manuscript,zonated,2025,SABER no PLM,0.00884304319044904
+original_order_refit,canonical,0,PLM-kNN,0.22095137940307646
+original_order_refit,canonical,0,PLM-ridge,0.20797496077036887
+original_order_refit,canonical,0,SABER,0.3519262112336836
+original_order_refit,canonical,0,SABER no PLM,0.016321905539973553
+original_order_refit,canonical,1,PLM-kNN,0.2686781412744214
+original_order_refit,canonical,1,PLM-ridge,0.2652246134598935
+original_order_refit,canonical,1,SABER,0.3833456519985733
+original_order_refit,canonical,1,SABER no PLM,-0.08143828350019819
+original_order_refit,canonical,2,PLM-kNN,0.2655687271113046
+original_order_refit,canonical,2,PLM-ridge,0.22680183121031006
+original_order_refit,canonical,2,SABER,0.2699593332002903
+original_order_refit,canonical,2,SABER no PLM,-0.06553891548041653
+original_order_refit,canonical,3,PLM-kNN,0.23740531479819524
+original_order_refit,canonical,3,PLM-ridge,0.22134892208625592
+original_order_refit,canonical,3,SABER,0.31498913585052024
+original_order_refit,canonical,3,SABER no PLM,-0.037158632571273977
+original_order_refit,canonical,4,PLM-kNN,0.22203486095333905
+original_order_refit,canonical,4,PLM-ridge,0.24753721561936715
+original_order_refit,canonical,4,SABER,0.3590470611781151
+original_order_refit,canonical,4,SABER no PLM,-0.11661138694794554
+original_order_refit,canonical,7,PLM-kNN,0.2696514228587183
+original_order_refit,canonical,7,PLM-ridge,0.24224309084076154
+original_order_refit,canonical,7,SABER,0.2716770037515048
+original_order_refit,canonical,7,SABER no PLM,-0.0880080636595929
+original_order_refit,canonical,42,PLM-kNN,0.2783323931734128
+original_order_refit,canonical,42,PLM-ridge,0.25436360293971416
+original_order_refit,canonical,42,SABER,0.358467162418766
+original_order_refit,canonical,42,SABER no PLM,-0.12444353722736048
+original_order_refit,canonical,123,PLM-kNN,0.23352379524495298
+original_order_refit,canonical,123,PLM-ridge,0.2815378556999281
+original_order_refit,canonical,123,SABER,0.36469259834694223
+original_order_refit,canonical,123,SABER no PLM,-0.06655895965074946
+original_order_refit,canonical,2024,PLM-kNN,0.2586014417607366
+original_order_refit,canonical,2024,PLM-ridge,0.25025610054427827
+original_order_refit,canonical,2024,SABER,0.3050357375329351
+original_order_refit,canonical,2024,SABER no PLM,-0.08805926693603071
+original_order_refit,canonical,2025,PLM-kNN,0.2333474073835614
+original_order_refit,canonical,2025,PLM-ridge,0.21621395398353585
+original_order_refit,canonical,2025,SABER,0.27030212843163376
+original_order_refit,canonical,2025,SABER no PLM,-0.0351402222399977
+original_order_refit,hss_markers,0,PLM-kNN,0.1980953654344681
+original_order_refit,hss_markers,0,PLM-ridge,0.20635552782464509
+original_order_refit,hss_markers,0,SABER,0.27427963198455874
+original_order_refit,hss_markers,0,SABER no PLM,-0.04904253682153586
+original_order_refit,hss_markers,1,PLM-kNN,0.19561937332212112
+original_order_refit,hss_markers,1,PLM-ridge,0.22110699915589296
+original_order_refit,hss_markers,1,SABER,0.23353890038599373
+original_order_refit,hss_markers,1,SABER no PLM,-0.06284981571012584
+original_order_refit,hss_markers,2,PLM-kNN,0.19318177687510768
+original_order_refit,hss_markers,2,PLM-ridge,0.20221817128185748
+original_order_refit,hss_markers,2,SABER,0.27148667882306127
+original_order_refit,hss_markers,2,SABER no PLM,-0.0376555950801276
+original_order_refit,hss_markers,3,PLM-kNN,0.19245702565009787
+original_order_refit,hss_markers,3,PLM-ridge,0.20982871849443735
+original_order_refit,hss_markers,3,SABER,0.2942210679925972
+original_order_refit,hss_markers,3,SABER no PLM,-0.04970091143225705
+original_order_refit,hss_markers,4,PLM-kNN,0.19871987627283175
+original_order_refit,hss_markers,4,PLM-ridge,0.213248456255922
+original_order_refit,hss_markers,4,SABER,0.3152892943118823
+original_order_refit,hss_markers,4,SABER no PLM,-0.061211751236330145
+original_order_refit,hss_markers,7,PLM-kNN,0.18787656902811942
+original_order_refit,hss_markers,7,PLM-ridge,0.20154774445868792
+original_order_refit,hss_markers,7,SABER,0.25787531098483446
+original_order_refit,hss_markers,7,SABER no PLM,-0.05420457965417694
+original_order_refit,hss_markers,42,PLM-kNN,0.18368284208179456
+original_order_refit,hss_markers,42,PLM-ridge,0.20779104526796138
+original_order_refit,hss_markers,42,SABER,0.2851208292856489
+original_order_refit,hss_markers,42,SABER no PLM,-0.06613123382718272
+original_order_refit,hss_markers,123,PLM-kNN,0.20412725576677176
+original_order_refit,hss_markers,123,PLM-ridge,0.21601198269581937
+original_order_refit,hss_markers,123,SABER,0.2696934151228012
+original_order_refit,hss_markers,123,SABER no PLM,-0.05418117944462408
+original_order_refit,hss_markers,2024,PLM-kNN,0.2039022879682278
+original_order_refit,hss_markers,2024,PLM-ridge,0.21074450381838364
+original_order_refit,hss_markers,2024,SABER,0.24555185507014957
+original_order_refit,hss_markers,2024,SABER no PLM,-0.06609176137218378
+original_order_refit,hss_markers,2025,PLM-kNN,0.19143554563757864
+original_order_refit,hss_markers,2025,PLM-ridge,0.20911182786701638
+original_order_refit,hss_markers,2025,SABER,0.2615287297395957
+original_order_refit,hss_markers,2025,SABER no PLM,-0.045909383701730866
+original_order_refit,zonated,0,PLM-kNN,0.052832216715124954
+original_order_refit,zonated,0,PLM-ridge,0.07230127311144646
+original_order_refit,zonated,0,SABER,0.2126091992553828
+original_order_refit,zonated,0,SABER no PLM,0.021598956378893856
+original_order_refit,zonated,1,PLM-kNN,0.052420086908096734
+original_order_refit,zonated,1,PLM-ridge,0.0762757492662182
+original_order_refit,zonated,1,SABER,0.22357985641672035
+original_order_refit,zonated,1,SABER no PLM,0.014093893030439595
+original_order_refit,zonated,2,PLM-kNN,0.053887492251540346
+original_order_refit,zonated,2,PLM-ridge,0.07231288049423236
+original_order_refit,zonated,2,SABER,0.21692409086338535
+original_order_refit,zonated,2,SABER no PLM,0.02014627010411832
+original_order_refit,zonated,3,PLM-kNN,0.05778593929321309
+original_order_refit,zonated,3,PLM-ridge,0.07282685721725507
+original_order_refit,zonated,3,SABER,0.20934622489995253
+original_order_refit,zonated,3,SABER no PLM,0.016234533609972693
+original_order_refit,zonated,4,PLM-kNN,0.05737023708740685
+original_order_refit,zonated,4,PLM-ridge,0.07102583432939143
+original_order_refit,zonated,4,SABER,0.20899869175033692
+original_order_refit,zonated,4,SABER no PLM,0.004545190795038654
+original_order_refit,zonated,7,PLM-kNN,0.047667015488565945
+original_order_refit,zonated,7,PLM-ridge,0.06721563540027556
+original_order_refit,zonated,7,SABER,0.20130851296077762
+original_order_refit,zonated,7,SABER no PLM,0.008905355942476927
+original_order_refit,zonated,42,PLM-kNN,0.059171015576727916
+original_order_refit,zonated,42,PLM-ridge,0.07407952255224386
+original_order_refit,zonated,42,SABER,0.21272840078806995
+original_order_refit,zonated,42,SABER no PLM,0.007659748887716016
+original_order_refit,zonated,123,PLM-kNN,0.05683272310138331
+original_order_refit,zonated,123,PLM-ridge,0.06838933548891471
+original_order_refit,zonated,123,SABER,0.2080722669957263
+original_order_refit,zonated,123,SABER no PLM,0.019951524715122935
+original_order_refit,zonated,2024,PLM-kNN,0.05525365450497471
+original_order_refit,zonated,2024,PLM-ridge,0.07503077521349774
+original_order_refit,zonated,2024,SABER,0.20413170485152307
+original_order_refit,zonated,2024,SABER no PLM,0.0024441255965789582
+original_order_refit,zonated,2025,PLM-kNN,0.06031532024171119
+original_order_refit,zonated,2025,PLM-ridge,0.08010837908638241
+original_order_refit,zonated,2025,SABER,0.21262666467693667
+original_order_refit,zonated,2025,SABER no PLM,0.00884304319044904
+split_first,canonical,0,PLM-kNN,0.26534474062115443
+split_first,canonical,0,PLM-ridge,0.24888205047940243
+split_first,canonical,0,SABER,0.3499748172902432
+split_first,canonical,0,SABER no PLM,-0.07993778319298525
+split_first,canonical,1,PLM-kNN,0.28231340065670696
+split_first,canonical,1,PLM-ridge,0.2583706727580797
+split_first,canonical,1,SABER,0.3349376441450516
+split_first,canonical,1,SABER no PLM,-0.05688163112242353
+split_first,canonical,2,PLM-kNN,0.25750175058936026
+split_first,canonical,2,PLM-ridge,0.25811807566767103
+split_first,canonical,2,SABER,0.2659747852733465
+split_first,canonical,2,SABER no PLM,-0.10828410983286234
+split_first,canonical,3,PLM-kNN,0.18063183852484588
+split_first,canonical,3,PLM-ridge,0.21988970549292686
+split_first,canonical,3,SABER,0.29732963277766017
+split_first,canonical,3,SABER no PLM,-0.10232504329704045
+split_first,canonical,4,PLM-kNN,0.2734139810158117
+split_first,canonical,4,PLM-ridge,0.21176003524550102
+split_first,canonical,4,SABER,0.3187826737840663
+split_first,canonical,4,SABER no PLM,-0.06343854836689072
+split_first,canonical,7,PLM-kNN,0.2782274623146965
+split_first,canonical,7,PLM-ridge,0.25696282748571864
+split_first,canonical,7,SABER,0.34847965801657144
+split_first,canonical,7,SABER no PLM,-0.12120249014074054
+split_first,canonical,42,PLM-kNN,0.2262391902562115
+split_first,canonical,42,PLM-ridge,0.25776056091713984
+split_first,canonical,42,SABER,0.3688691846034479
+split_first,canonical,42,SABER no PLM,-0.16361635032844019
+split_first,canonical,123,PLM-kNN,0.25130695122062274
+split_first,canonical,123,PLM-ridge,0.23641774224084416
+split_first,canonical,123,SABER,0.3399985000407952
+split_first,canonical,123,SABER no PLM,-0.03946319132034637
+split_first,canonical,2024,PLM-kNN,0.2667534745400215
+split_first,canonical,2024,PLM-ridge,0.23630323047821333
+split_first,canonical,2024,SABER,0.2482808014477657
+split_first,canonical,2024,SABER no PLM,-0.08331368705057121
+split_first,canonical,2025,PLM-kNN,0.2625744666115745
+split_first,canonical,2025,PLM-ridge,0.2320486326406862
+split_first,canonical,2025,SABER,0.34604927259708257
+split_first,canonical,2025,SABER no PLM,-0.07440825274105428
+split_first,hss_markers,0,PLM-kNN,0.1944180832935023
+split_first,hss_markers,0,PLM-ridge,0.2068036136193452
+split_first,hss_markers,0,SABER,0.29355159620640586
+split_first,hss_markers,0,SABER no PLM,-0.06199301564807389
+split_first,hss_markers,1,PLM-kNN,0.1935022400050687
+split_first,hss_markers,1,PLM-ridge,0.20927433096173598
+split_first,hss_markers,1,SABER,0.2171950658791536
+split_first,hss_markers,1,SABER no PLM,-0.039201980880708094
+split_first,hss_markers,2,PLM-kNN,0.18555858801343106
+split_first,hss_markers,2,PLM-ridge,0.20925053315914408
+split_first,hss_markers,2,SABER,0.2504292760048425
+split_first,hss_markers,2,SABER no PLM,-0.046871977343109474
+split_first,hss_markers,3,PLM-kNN,0.19359054723833477
+split_first,hss_markers,3,PLM-ridge,0.21107459810544543
+split_first,hss_markers,3,SABER,0.28030164190675
+split_first,hss_markers,3,SABER no PLM,-0.043721738958123556
+split_first,hss_markers,4,PLM-kNN,0.17806962209674523
+split_first,hss_markers,4,PLM-ridge,0.201280643268849
+split_first,hss_markers,4,SABER,0.28969315141046276
+split_first,hss_markers,4,SABER no PLM,-0.057400350634696506
+split_first,hss_markers,7,PLM-kNN,0.1909383415609196
+split_first,hss_markers,7,PLM-ridge,0.20777328976865483
+split_first,hss_markers,7,SABER,0.22465514919627194
+split_first,hss_markers,7,SABER no PLM,-0.05828438890767444
+split_first,hss_markers,42,PLM-kNN,0.19209668978780242
+split_first,hss_markers,42,PLM-ridge,0.20943016552889648
+split_first,hss_markers,42,SABER,0.2652523954462596
+split_first,hss_markers,42,SABER no PLM,-0.04901906543385373
+split_first,hss_markers,123,PLM-kNN,0.19128296689396732
+split_first,hss_markers,123,PLM-ridge,0.21445500214768398
+split_first,hss_markers,123,SABER,0.2498193284216331
+split_first,hss_markers,123,SABER no PLM,-0.050898112267330944
+split_first,hss_markers,2024,PLM-kNN,0.1960895976447301
+split_first,hss_markers,2024,PLM-ridge,0.21331228480443493
+split_first,hss_markers,2024,SABER,0.18405877549184
+split_first,hss_markers,2024,SABER no PLM,-0.06315351817054722
+split_first,hss_markers,2025,PLM-kNN,0.20150717087257072
+split_first,hss_markers,2025,PLM-ridge,0.20611686675269966
+split_first,hss_markers,2025,SABER,0.25074604588819704
+split_first,hss_markers,2025,SABER no PLM,-0.06712822636560976
+split_first,zonated,0,PLM-kNN,0.055688209126677296
+split_first,zonated,0,PLM-ridge,0.07085484942000125
+split_first,zonated,0,SABER,0.21115248872487966
+split_first,zonated,0,SABER no PLM,0.015341952258140302
+split_first,zonated,1,PLM-kNN,0.05525755601953721
+split_first,zonated,1,PLM-ridge,0.07433463364368766
+split_first,zonated,1,SABER,0.20388350580452838
+split_first,zonated,1,SABER no PLM,0.01985864732460799
+split_first,zonated,2,PLM-kNN,0.05604026378099245
+split_first,zonated,2,PLM-ridge,0.0726650144769969
+split_first,zonated,2,SABER,0.20027350078888811
+split_first,zonated,2,SABER no PLM,0.016613469327270963
+split_first,zonated,3,PLM-kNN,0.05625948303776307
+split_first,zonated,3,PLM-ridge,0.07274476869582193
+split_first,zonated,3,SABER,0.2093605892518811
+split_first,zonated,3,SABER no PLM,0.014855629373708865
+split_first,zonated,4,PLM-kNN,0.05580492883854203
+split_first,zonated,4,PLM-ridge,0.07169155563375279
+split_first,zonated,4,SABER,0.20408758220846102
+split_first,zonated,4,SABER no PLM,0.012352169485936754
+split_first,zonated,7,PLM-kNN,0.05611701352889814
+split_first,zonated,7,PLM-ridge,0.07098253743634055
+split_first,zonated,7,SABER,0.20703254693953718
+split_first,zonated,7,SABER no PLM,0.006452164959979589
+split_first,zonated,42,PLM-kNN,0.059412406507235054
+split_first,zonated,42,PLM-ridge,0.07366137088310945
+split_first,zonated,42,SABER,0.2016974918636913
+split_first,zonated,42,SABER no PLM,0.01350819350380563
+split_first,zonated,123,PLM-kNN,0.0620950971054838
+split_first,zonated,123,PLM-ridge,0.07615836009615495
+split_first,zonated,123,SABER,0.20750613943762142
+split_first,zonated,123,SABER no PLM,0.011677196975694245
+split_first,zonated,2024,PLM-kNN,0.05482112602724278
+split_first,zonated,2024,PLM-ridge,0.0694726573378977
+split_first,zonated,2024,SABER,0.20169845066645764
+split_first,zonated,2024,SABER no PLM,0.012654092834702469
+split_first,zonated,2025,PLM-kNN,0.060229706673125515
+split_first,zonated,2025,PLM-ridge,0.07426433487466953
+split_first,zonated,2025,SABER,0.20003910445795559
+split_first,zonated,2025,SABER no PLM,0.015944015703889574

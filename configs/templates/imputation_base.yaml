@@ -31,7 +31,7 @@ model:
   protein_proj_hidden_dim: 256
   protein_proj_dropout: 0.10
   bilinear_with_w: true
-  trainable_protein_features: false
+  trainable_protein_features: true
 
 training:
   epochs: 300

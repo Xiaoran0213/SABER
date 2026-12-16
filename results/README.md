@@ -1,19 +1,7 @@
-# results/
+# Manuscript results
 
-Shipped evaluation tables so every manuscript figure can be regenerated
-without retraining (`python scripts/plot_all.py --run results`). Not model
-weights — those stay in the campaign output trees.
+The v1.1 panel data are in `source_data/manuscript/` and `source_data/case_study/liver_external/`. Run `python scripts/plot_all.py --run results` from the repository root. The [figure map](../docs/FIGURE_MAP.md) lists the source for each figure.
 
-| File | Content |
-|---|---|
-| `source_data/source_metrics_long.csv` | collected 10-seed frozen-feature benchmark campaign (Figs. 3, 4, S1, S7, S8, S11-S13) |
-| `source_data/lfq_species_only_rows.csv` | species-only LFQ control rows (Figs. 4, S9) |
-| `source_data/source_metrics_grid_long.csv` | missingness-grid arm (Fig. S2) |
-| `source_data/source_proteome_wide_long.csv` | proteome-wide expansion + GO arm (Figs. S5, S6, S8 GO panels) |
-| `source_data/fusion_frozen_long.csv` | fused ESM-2∥scGPT prior arm (Fig. S8 fused bars, Table S5) |
-| `source_data/case_study/` | liver + Brunner metric tables (Figs. 2, 5, S10) |
+The long tables include the trainable benchmark, the missingness grid, and method-specific LFQ comparisons. The two fusion tables distinguish the trainable and frozen protocols used by the supplementary analyses. The per-figure S5 table uses uniform learning rates. The panel-specific tables are the source for the manuscript figures.
 
-`artifact_path` columns are relative to the campaign outputs root
-(`seeds/seed<N>/runs/...`). Historical rows for datasets that are not part of
-the manuscript (Dou 2019, Derks 2023) may be present; figure scripts filter
-them out.
+The older proteome-wide campaign in `source_data/source_proteome_wide_long.csv` includes exploratory GO results and uses the original fitting protocol. For the revised Fig. S5 use `source_data/manuscript/Supplementary/paired/S5_uniform_learning_rate_check.csv`.

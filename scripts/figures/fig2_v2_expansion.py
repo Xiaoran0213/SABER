@@ -1,4 +1,4 @@
-"""Fig. 2 (liver proteome expansion) — panels a-c + a fig5e companion panel.
+"""Render the published Fig. 2 by default. With campaign arguments, render the earlier exploratory panels.
 
   2a  liver expansion: per-protein Pearson by marker tier x method (de-conf, 10 seeds)
   2b  liver expansion: zonation polarity rate by tier x method (de-conf, 10 seeds)
@@ -27,6 +27,11 @@ from scipy.stats import wilcoxon
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))  # resolve `saber` from this checkout, not the env
 sys.path.insert(0, str(REPO / "scripts" / "figures"))
+
+if __name__ == "__main__" and len(sys.argv) == 1:
+    from runpy import run_path
+    run_path(str(Path(__file__).with_name("manuscript_fig2.py")), run_name="__main__")
+    raise SystemExit
 
 from saber.paths import data_root, figures_root, outputs_root  # noqa: E402
 
@@ -546,6 +551,8 @@ def panel_external_go():
 
 
 def main():
+    from fig2_external_expansion import SOURCE_DATA, render
+
     style.configure()
     panel_2a()
     panel_2b()
@@ -554,6 +561,7 @@ def main():
     panel_2b1()     # fig2b (left): CYP1A2 one-marker line restyle
     panel_2b2()     # fig2b (right): PCK1 one-marker line restyle
     panel_external_go()
+    render(SOURCE_DATA, OUT)
 
 
 if __name__ == "__main__":

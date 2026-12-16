@@ -4,14 +4,14 @@
 Protocol: the 22 quantified cycle-score markers were removed from the training
 matrix of every method (SABER / KNN / omicsGMF / PIMMS-DAE / cell-mean). The
 cell-cycle score itself stays the observed 22-marker axis (external ground
-truth). Metric = consistent z space (scale-bug fix "metric B"): every raw
+truth). Metric = protein-wise standardized space: every raw
 matrix is z-standardised per protein with the observed stats of the reduced
 matrix, the per-cell mean of the observed z matrix is subtracted, and the
 gradient g_j = corr_i(x_ij - m_i, cc_i).
 
 Class definitions (cleaned): axis members are absent from the matrix by
 construction, so classes are automatically marker-free:
-  gold-APC n=8 in-matrix + 7 axis members reported separately (zero-shot)
+  mitotic panel n=8 in-matrix + 7 axis members reported separately (zero-shot)
   degron   = D-box|KEN|gold among kept proteins
   ribo     = RPL/RPS among kept proteins (no axis overlap)
 
@@ -82,48 +82,60 @@ def main():
     def z_of(Mraw):
         return (np.asarray(Mraw, float) - sc) / ss
 
-    mats = {"observed": zobs,
-            "SABER": np.asarray(Z["saber_seeds"], float)[0],          # representative seed 42
-            "KNN": z_of(Z["knn"]),
-            "cell-mean": z_of(Z["cellmean"])}
-    ext = {}
-    for k in Z:
-        if k.startswith(("omicsgmf_seed", "pimms_dae_seed")):
-            ext.setdefault(k.rsplit("_seed", 1)[0], []).append(np.asarray(Z[k], float))
-    for nm, Ms in ext.items():                                        # mean over externals' seeds
-        mats[nm] = z_of(np.mean(Ms, axis=0))
+    sab = np.asarray(Z["saber_seeds"], float)
+    seeds = [int(value) for value in Z["seeds"]]
+    if not seeds:
+        raise ValueError("The run contains no SABER seeds")
+    representative_seed = 42 if 42 in seeds else seeds[0]
+    variants = {
+        "observed": [(None, zobs)], "SABER": list(zip(seeds, sab)),
+        "KNN": [(None, z_of(Z["knn"]))], "cell-mean": [(None, z_of(Z["cellmean"]))],
+    }
+    for method in ("omicsgmf", "pimms_dae"):
+        available = [(seed, z_of(Z[f"{method}_seed{seed}"])) for seed in (42, 123, 7)
+                     if f"{method}_seed{seed}" in Z]
+        if available:
+            variants[method] = available
 
-    rows = []
-    for nm, M in mats.items():
-        g = grads(M)
-        rows.append(dict(method=nm, gold=np.abs(g[gold]).mean(), degron=np.abs(g[degm]).mean(),
-                         ribo=np.abs(g[ribo]).mean(),
-                         p_gold_vs_ribo=mannwhitneyu(np.abs(g[gold]), np.abs(g[ribo]), alternative="greater")[1],
-                         p_deg_vs_ribo=mannwhitneyu(np.abs(g[degm]), np.abs(g[ribo]), alternative="greater")[1]))
-    t = pd.DataFrame(rows)
-    t.to_csv(f"{LOGS}/brunner_metrics_axisholdout_methods.csv", index=False)
-    print("=== methods (z-consistent, axis-heldout) ===")
-    print(t.round(3).to_string(index=False))
-
-    # ---- per-seed SABER ----
-    per = []
-    for k, s in enumerate(Z["seeds"]):
-        g = grads(np.asarray(Z["saber_seeds"], float)[k])
-        per.append(dict(seed=int(s), gold=np.abs(g[gold]).mean(), degron=np.abs(g[degm]).mean(),
-                        ribo=np.abs(g[ribo]).mean(),
-                        p_deg_vs_ribo=mannwhitneyu(np.abs(g[degm]), np.abs(g[ribo]), alternative="greater")[1]))
-    per = pd.DataFrame(per); per.to_csv(f"{LOGS}/brunner_metrics_axisholdout_perseed.csv", index=False)
-    print(f"\nSABER per-seed gold: {per.gold.mean():.3f} ± {per.gold.std():.3f} (n seeds {len(per)})")
-
-    # ---- per-protein + showcase candidates ----
-    g_obs = grads(zobs); g_sab = grads(np.asarray(Z["saber_seeds"], float)[0])
-    pp = pd.DataFrame({"AC": acs_keep, "gene": genes, "g_obs": g_obs, "g_imp": g_sab,
-                       "gold": gold, "degron": degm, "ribo": ribo,
-                       "obsfrac": np.isfinite(obs_raw).mean(0)})
-    pp.to_csv(f"{LOGS}/brunner_metrics_axisholdout_perprotein.csv", index=False)
-    show = pp[pp.gold].sort_values("g_imp", key=lambda s: s.abs(), ascending=False)
-    print("\ngold-APC in-matrix (showcase candidates, by |g_imp|):")
-    print(show[["gene", "obsfrac", "g_obs", "g_imp"]].round(3).to_string(index=False))
+    names = {"observed": "Observed", "cell-mean": "Cell mean", "omicsgmf": "omicsGMF",
+             "pimms_dae": "PIMMS-DAE", "SABER": "SABER", "KNN": "KNN"}
+    methods, per_seed, mitotic = [], [], []
+    for method, predictions in variants.items():
+        absolute = []
+        for seed, prediction in predictions:
+            filled = np.where(np.isfinite(zobs), zobs, prediction)
+            gradient = grads(filled)
+            values = np.abs(gradient)
+            absolute.append(values)
+            reference = values[ribo].mean()
+            for gene, score in zip(genes[gold], values[gold]):
+                mitotic.append(dict(method=names[method], seed=seed, gene=gene, delta=score-reference))
+            if method == "SABER":
+                per_seed.append(dict(seed=seed, gold=values[gold].mean(), degron=values[degm].mean(),
+                                     ribo=reference, p_deg_vs_ribo=mannwhitneyu(
+                                         values[degm], values[ribo], alternative="greater").pvalue))
+                if seed == representative_seed:
+                    representative = gradient
+        average = np.mean(absolute, axis=0)
+        methods.append(dict(method=method, gold=average[gold].mean(), degron=average[degm].mean(),
+                            ribo=average[ribo].mean(), p_gold_vs_ribo=mannwhitneyu(
+                                average[gold], average[ribo], alternative="greater").pvalue,
+                            p_deg_vs_ribo=mannwhitneyu(average[degm], average[ribo], alternative="greater").pvalue))
+    pd.DataFrame(mitotic).to_csv(LOGS / "brunner_substrates.csv", index=False)
+    pd.DataFrame(methods).to_csv(LOGS / "brunner_metrics_axisholdout_methods.csv", index=False)
+    pd.DataFrame(per_seed).to_csv(LOGS / "brunner_metrics_axisholdout_perseed.csv", index=False)
+    pd.DataFrame(dict(AC=acs_keep, gene=genes, g_obs=grads(zobs), g_imp=representative, gold=gold,
+                      degron=degm, ribo=ribo, obsfrac=np.isfinite(obs_raw).mean(0))).to_csv(
+                          LOGS / "brunner_metrics_axisholdout_perprotein.csv", index=False)
+    deciles = pd.qcut(cc, 10, labels=False) + 1
+    profiles = []
+    for gene in ("NCAPH", "NCAPD2", "RPS14"):
+        column = np.flatnonzero(genes == gene).item()
+        observed = zobs[:, column]
+        filled = np.where(np.isfinite(observed), observed, sab[:, :, column].mean(axis=0))
+        profiles.append(pd.DataFrame(dict(gene=gene, decile=deciles, score=cc,
+                                          observed=observed-zcellmean, filled=filled-zcellmean)))
+    pd.concat(profiles, ignore_index=True).to_csv(LOGS / "brunner_profiles.csv", index=False)
 
     # ---- zero-shot side note: gradients of the 22 axis proteins themselves ----
     zs_rows = []

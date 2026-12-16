@@ -1,58 +1,24 @@
-# Figure map
+# Figures and source data in SABER v1.1
 
-Numbering follows the current manuscript (`paper.tex` / `supplementary.tex`).
-"Tier" = which inputs a panel needs: **tables** = shipped
-`results/source_data/` CSVs; **runs** = campaign/case-study outputs
-(`$SABER_OUTPUTS_ROOT`). See `docs/REPRODUCE.md` for the full chains.
+Run `python scripts/plot_all.py --run results` to render the manuscript. Paths below are relative to `results/source_data/manuscript/` unless indicated.
 
-## Main figures
-
-| Panel | Content | Script | Tier |
-|---|---|---|---|
-| Fig. 1 | Architecture | static illustration (not generated) | — |
-| Fig. 2a-c | Liver expansion: per-protein Pearson / polarity / violin by marker tier | `scripts/case_study/zonation_expansion_metrics.py` → `scripts/figures/fig2_v2_expansion.py` | runs |
-| Fig. 2 (traj.) | CYP1A2 / PCK1 gate trajectories + zonated violin panels | same script (same invocation) | runs |
-| Fig. 3 | Imputation under injected missingness | `scripts/figures/imputation_figures.py` | tables (Fig 3a-b, f-i need run artifacts for the expression maps) |
-| Fig. 4 | LFQ fold-change recovery | `scripts/figures/lfq_figures.py` (+ `lfq_species_only.py --merge` for the "Species only" bars) | tables (4d needs runs) |
-| Fig. 5a-d | Liver real imputation + protein embedding | `scripts/figures/fig5_liver_casestudy.py` (metrics from `scripts/case_study/{liver_axisholdout,proteinemb,cellembed}_*.py`) | runs |
-| Fig. 5e-h | Brunner cell-cycle imputation | `scripts/case_study/realimpute_axisholdout.py --dataset brunner` → `brunner_metrics_axisholdout.py` → `scripts/figures/fig5ef_brunner_axisholdout.py` | runs |
-
-## Supplementary figures
-
-| Panel | Content | Script | Tier |
-|---|---|---|---|
-| Fig. S1 | Sequence-prior contribution at 50/80% missingness | `scripts/figures/imputation_figures.py` | tables |
-| Fig. S2 | Missingness × MNAR grid | `scripts/figures/missingness_grid_figures.py --csv <grid-run>/source_data/source_metrics_long.csv` | tables (grid) |
-| Fig. S3 | Sequence-cluster (MMseqs2) hold-out | `scripts/expansion_cluster_holdout/{extract_sequences,cluster_sequences}.py` → `scripts/figures/expansion_holdout_figures.py --csv ...` | runs |
-| Fig. S4 | Liver dataset overview | `scripts/figures/figS4_liver_overview.py` | data root |
-| Fig. S5 | Proteome-wide expansion degradation | `scripts/proteome_wide/{make_campaign,go_coherence}.py` + `scripts/collect_proteome_wide.py` → `scripts/figures/expansion_figures.py` / `proteome_wide/plot_degradation.py` | runs |
-| Fig. S6 | GO coherence of expansion | `scripts/proteome_wide/plot_coherence.py` | runs |
-| Fig. S7 | Cell-embedding ARI/iLISI summary | `scripts/figures/representation_figures.py` | tables |
-| Fig. S8 | Random hold-out expansion (+ fused-prior bars) | `scripts/figures/expansion_figures.py` | tables |
-| Fig. S9 | LFQ species-only control | `scripts/figures/lfq_species_only.py` (rows already merged in the shipped long CSV) | tables |
-| Fig. S10 | Brunner per-substrate deltas | `scripts/figures/figS11_brunner_per_substrate.py` (filename keeps the historical S11 label) | runs |
-| Fig. S11 | Imputation vs fraction, Spearman | `scripts/figures/imputation_figures.py` | tables |
-| Fig. S12 | Imputation at 80%, alternative metrics | `scripts/figures/imputation_figures.py` | tables |
-| Fig. S13 | Observed vs missing reconstruction fidelity | `scripts/figures/observed_reconstruction_figures.py` | runs |
-
-## Tables
-
-| Table | Content | Producer |
+| Figure | Source | Measurement |
 |---|---|---|
-| S1-S4 | datasets / coverage / hyperparameters / software | manuscript (sources: registry YAML, `saber/`, environment) |
-| S5 | prior-choice ablation | `scripts/run_prior_ablation.py` + `scripts/build_scgpt_gene_cache.py` |
-| S6 | paired Wilcoxon statistics | per-figure source CSVs (e.g. `figures/benchmark/source_data/figures/imputation/`) |
+| 1, 2a | `schematics/` | Editable diagrams and vector PDFs |
+| 2b | `Fig2/b_per_seed.csv` | Three sets of held-out proteins, ten paired seeds |
+| 2c,d | `Fig2/marker_gates.csv` | CYP1A2 and PCK1 gate profiles, seed 42 |
+| 2e | `Fig2/per_protein.csv.gz` | 1,123 zonated proteins, seed 42 |
+| 2f,g | `../case_study/liver_external/{targets,profiles,agreement}.csv` | External zonation curves and agreement on 341 shared targets |
+| 3a,b | `Fig3/fig3a_*`, `Fig3/fig3b_*`, `Fig3/imputation_80_per_seed.csv` | Imputation by dataset and masking fraction |
+| 3c–e | `Fig3/fig3[cde]_*_source.csv` | Paired per-protein accuracy |
+| 3f–i | `Fig3/expression_maps_80.npz` | Four proteins in the same Derks cells, at 80% masking |
+| 4a–d | `Fig4/lfq_per_seed.csv` | LFQ fold-change error by protein subset, species and contrast |
+| 5a | `Fig5/liver_gradient.csv` | Gap-filled signed gradient on 1,003 zonated proteins |
+| 5b–d | `Fig5/fig5[bc]*_source.csv`, `Fig5/liver_umap.csv` | AUROC, cosine similarity and coordinates of the 215 HSS markers |
+| 5e–h | `Fig5/brunner_substrates.csv`, `Fig5/brunner_profiles.csv` | Mitotic and ribosomal proteins, HeLa cell-cycle score |
+| S1–S5 | `Supplementary/FigS01–05` | PLM ablation, masking grid, sequence hold-out, liver matrix and large hold-outs |
+| S6–S9 | `Supplementary/FigS06–09` | Cell embeddings, random hold-out, LFQ species control, mitotic proteins |
+| S10–S12 | `Supplementary/FigS10–12` | Spearman by masking fraction, alternative metrics, observed-entry reconstruction |
+| Table S6 | `Supplementary/TableS6_statistics.csv` | Paired tests and Holm-adjusted P values |
 
-## Batch rendering
-
-- `scripts/plot_all.py --run <run>` — the benchmark panel groups
-  (Figs. 3, 4, S2, S3, S7, S8 + efficiency); `--run results` reads the shipped
-  tables.
-- `scripts/figures/supp_figures_v3.py` — the re-rendered SI suite (S1-S3,
-  S5-S13 under the `supp_v3` naming: file `figS<k>` = SI number k-1 for k ≥ 6;
-  see the script docstring). It reuses the per-panel source CSVs written by
-  the scripts above, so run `plot_all.py` first for a full SI regeneration.
-
-Figures and their per-panel source CSVs are written under
-`$SABER_FIGURES_ROOT` (default `./figures/`): `benchmark/` for the campaign
-panels, `fig2/`, `fig5/`, `supp/` for the case-study and SI panels.
+The `Supplementary/paired/` and `sensitivity/` directories provide supporting per-seed observations. The [reproduction guide](REPRODUCE.md) describes how to regenerate the external comparison from either released weights or new training runs.

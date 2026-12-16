@@ -13,9 +13,9 @@ def _valid_config(**expansion_overrides):
     return replace(cfg, data=replace(cfg.data, path="/tmp/dummy.h5ad"), expansion=expansion)
 
 
-def test_default_protein_features_are_frozen() -> None:
-    assert ModelConfig().trainable_protein_features is False
-    assert SaberConfig().model.trainable_protein_features is False
+def test_default_protein_features_are_trainable() -> None:
+    assert ModelConfig().trainable_protein_features is True
+    assert SaberConfig().model.trainable_protein_features is True
 
 
 def test_expansion_min_target_observed_allows_zero() -> None:

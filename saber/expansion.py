@@ -407,7 +407,7 @@ def train_expansion(cfg: SaberConfig, command: str = "") -> Path:
         references=cfg.expansion.references,
         plm_train=full_data.protein_features[train_idx],
         plm_target=full_data.protein_features[target_idx],
-        x_train=full_data.x_true[:, train_idx],
+        x_train=np.where(train_data.observed_mask, train_data.x_true, np.nan),
         ridge_lambda=cfg.expansion.ridge_lambda,
         knn_ks=cfg.expansion.knn_ks,
     )

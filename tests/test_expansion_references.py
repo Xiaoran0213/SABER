@@ -139,3 +139,33 @@ def test_compute_predictions_empty_when_no_references() -> None:
     )
     assert preds == {}
     assert status == []
+
+
+def test_expansion_references_only_use_visible_training_entries(tmp_path):
+    from saber.config import DataConfig, MissingConfig, ProjectConfig, SaberConfig, TrainingConfig
+    from saber.data import load_data_bundle
+    from saber.expansion import train_expansion
+
+    cfg = SaberConfig(
+        project=ProjectConfig(name="matched", outdir=str(tmp_path)),
+        data=DataConfig(synthetic=True, n_cells=20, n_proteins=24),
+        missing=MissingConfig(enabled=True, total_fraction=0.5),
+        training=TrainingConfig(epochs=1, device="cpu"),
+    )
+    data = load_data_bundle(cfg.data, cfg.missing, cfg.model, seed=cfg.project.seed)
+    train_expansion(cfg)
+    artifacts = tmp_path / "matched" / "artifacts"
+    with np.load(artifacts / "labels.npz") as labels, np.load(artifacts / "expansion.npz") as saved:
+        train, target = labels["train_protein_indices"], labels["target_protein_indices"]
+        visible = data.observed_mask[:, train].astype(bool)
+        assert (np.isfinite(data.x_true[:, train]) & ~visible).any()
+        expected, _ = compute_expansion_reference_predictions(
+            references=cfg.expansion.references,
+            plm_train=data.protein_features[train],
+            plm_target=data.protein_features[target],
+            x_train=np.where(visible, data.x_true[:, train], np.nan),
+            ridge_lambda=cfg.expansion.ridge_lambda,
+            knn_ks=cfg.expansion.knn_ks,
+        )
+        for method in cfg.expansion.references:
+            np.testing.assert_allclose(saved[f"pred_target__{method}"], expected[method])

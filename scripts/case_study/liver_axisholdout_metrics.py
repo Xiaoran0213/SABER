@@ -2,9 +2,8 @@
 """Liver real-imputation metrics on the axis-holdout runs.
 
 The 215 HSS-defining proteins were removed from every method's training matrix.
-Axis = gate-mean HSS (dataset authors' GSVA score; observed values = ground
-truth). De-confounding follows the liver convention (each matrix's own per-cell
-mean — internally scale-consistent per method, unlike the Brunner bug).
+Gradients use gate-mean HSS and a common observed per-cell offset. For
+in-panel proteins, each method retains the measured values and fills natural gaps.
 
 Reported per tier:
   in-matrix subset  (tier ∩ kept proteins) — all methods comparable, main bars
@@ -95,25 +94,28 @@ def main():
     sc = np.nanmean(np.where(np.isfinite(obs_raw), obs_raw, np.nan), axis=0)
     ss = np.nanstd(np.where(np.isfinite(obs_raw), obs_raw, np.nan), axis=0)
     ss = np.where(np.isfinite(ss) & (ss > 1e-8), ss, 1.0)
-    zcellmean = np.nanmean(np.where(np.isfinite(obs_raw), (obs_raw - sc) / ss, np.nan), axis=1)
+    observed_z = (obs_raw - sc) / ss
+    zcellmean = np.nanmean(observed_z, axis=1)
 
-    def deconf_z(M, is_z=False):
+    def deconf_z(M, is_z=False, keep_observed=False):
         Mz = np.asarray(M, float) if is_z else (np.asarray(M, float) - sc) / ss
+        if keep_observed:
+            Mz = np.where(np.isfinite(observed_z), observed_z, Mz)
         return Mz - zcellmean[:, None]
     ac2zone_all = {}
     for tier in TIERS:
         df = pd.read_csv(BASE / "markers" / f"{tier}_table.csv")
-        ac2zone_all[tier] = dict(zip(df["AC"].dropna().astype(str), df["zone"]))
+        ac2zone_all[tier] = df.dropna(subset=["AC", "zone"]).set_index("AC", verify_integrity=True)["zone"].to_dict()
     keep_pos = {ac: i for i, ac in enumerate(acs_keep)}
     axis_pos = {ac: i for i, ac in enumerate(acs_axis)}
 
     mats = {"observed-only": [deconf_z(Z["observed_reduced"])],
-            "cell-mean": [deconf_z(Z["cellmean"])],
-            "KNN": [deconf_z(Z["knn"])],
-            "SABER": [deconf_z(m, is_z=True) for m in Z["saber_seeds"]]}
+            "cell-mean": [deconf_z(Z["cellmean"], keep_observed=True)],
+            "KNN": [deconf_z(Z["knn"], keep_observed=True)],
+            "SABER": [deconf_z(m, is_z=True, keep_observed=True) for m in Z["saber_seeds"]]}
     for m, disp in (("omicsgmf", "omicsGMF"), ("pimms_dae", "PIMMS")):
         if f"{m}_seed42" in Z:
-            mats[disp] = [deconf_z(Z[f"{m}_seed{s}"]) for s in (42, 123, 7) if f"{m}_seed{s}" in Z]
+            mats[disp] = [deconf_z(Z[f"{m}_seed{s}"], keep_observed=True) for s in (42, 123, 7) if f"{m}_seed{s}" in Z]
 
     rows = []
     miss_mask = ~np.isfinite(obs_raw)          # originally-missing entries

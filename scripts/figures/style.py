@@ -20,6 +20,7 @@ Run figure scripts with:  python scripts/figures/<task>_figures.py
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -50,6 +51,12 @@ SRC_ROOT = figures_root() / "benchmark" / "source_data" / "figures"  # <task>/<n
 # the frozen campaign (source_proteome_wide_long.csv is not produced by the main
 # collect, only by scripts/collect_proteome_wide.py on the proteome-wide campaign).
 PW_LONG = outputs_root() / "paper_benchmark_20260709_5seed" / "source_data" / "source_proteome_wide_long.csv"
+
+
+def manuscript_source() -> Path:
+    """Directory containing the panel-level source data distributed with the paper."""
+    configured = os.environ.get("SABER_MANUSCRIPT_SOURCE")
+    return Path(configured) if configured else REPO / "results" / "source_data" / "manuscript"
 
 
 def configure(run: str | None = None, proteome_wide_csv: str | None = None) -> str:

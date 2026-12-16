@@ -1,0 +1,10 @@
+tier,n,method,auc_mean,auc_sd
+canonical,18,SABER,0.968,0.039
+canonical,18,raw ESM-2,0.542,
+canonical,18,omicsGMF,0.722,
+hss_markers,215,SABER,0.995,0.002
+hss_markers,215,raw ESM-2,0.705,
+hss_markers,215,omicsGMF,0.995,
+zonated,1123,SABER,0.983,0.003
+zonated,1123,raw ESM-2,0.817,
+zonated,1123,omicsGMF,0.993,

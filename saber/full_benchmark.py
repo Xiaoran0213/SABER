@@ -165,7 +165,7 @@ def _base_config(
             "protein_proj_hidden_dim": 256,
             "protein_proj_dropout": 0.10,
             "bilinear_with_w": not no_w,
-            "trainable_protein_features": False,
+            "trainable_protein_features": True,
         },
         "training": {
             "epochs": int(epochs),
