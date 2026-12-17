@@ -1,6 +1,6 @@
 # Reproducing SABER v1.1
 
-Install the package and set the data roots as described in the [README](../README.md). The figures can be rendered directly from the tables and arrays in the checkout.
+Install the package and set the data roots as described in the [README](../README.md). The figures can be rendered directly from the tables and arrays in the checkout. The environment installs Matplotlib 3.10.8 from PyPI, the version used for the archived PDFs.
 
 ```bash
 python scripts/plot_all.py --run results

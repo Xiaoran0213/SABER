@@ -8,11 +8,11 @@ dependencies:
   - pandas
   - scipy
   - scikit-learn
-  - matplotlib
   - pyyaml
   - anndata
   - pytorch
   - pytest
   - pip
   - pip:
+      - matplotlib==3.10.8
       - -e .[dev,figures]
