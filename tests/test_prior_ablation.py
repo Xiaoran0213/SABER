@@ -9,6 +9,7 @@ def test_feature_protocol_reaches_both_prior_ablation_tasks(saber_env, tmp_path,
     from scripts import run_prior_ablation
 
     cache_root = saber_env["plm_root"]
+    monkeypatch.delenv("SABER_PROTAE_ROOT", raising=False)
     monkeypatch.setattr(run_prior_ablation, "PLM_ROOT", cache_root)
     matrices = saber_env["data_root"] / "saber_benchmark" / "anndata"
     matrices.mkdir()

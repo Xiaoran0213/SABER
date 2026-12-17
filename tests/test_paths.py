@@ -5,6 +5,21 @@ from __future__ import annotations
 import pytest
 
 import saber.paths as paths
+from saber.benchmark_data import prepare_benchmark_data
+
+
+def test_materialized_annotations_work_without_legacy_tree(saber_env, monkeypatch):
+    monkeypatch.delenv("SABER_PROTAE_ROOT", raising=False)
+    root = saber_env["data_root"] / "saber_benchmark"
+    annotations = root / "external_annotations" / "Specht_2019"
+    annotations.mkdir(parents=True)
+    source = annotations / "go_annotations.json"
+    source.write_text("{}")
+
+    report = prepare_benchmark_data(benchmark_root=root, overwrite=True)
+    action = next(row for row in report["actions"] if row["target"] == str(source))
+    assert action["source"] == str(source)
+    assert action["skipped"] and source.read_text() == "{}"
 
 
 def test_required_roots_raise_without_env(monkeypatch: pytest.MonkeyPatch) -> None:

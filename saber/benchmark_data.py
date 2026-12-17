@@ -118,8 +118,7 @@ def load_benchmark_registry(path: str | Path = "", benchmark_root: str | Path = 
         root = Path(str(benchmark_root))
     else:
         root = Path(_resolve_placeholders(str(block.get("benchmark_root", "${SABER_BENCHMARK_ROOT}"))))
-    # SABER_PROTAE_ROOT is optional: absent is fine unless the registry's
-    # external_annotations block actually references it (checked below).
+    # The legacy tree supplies original annotations when rebuilding the archive.
     protae_root: Path | None = None
     if str(block.get("protae_root", "")).strip():
         try:
@@ -152,20 +151,18 @@ def load_benchmark_registry(path: str | Path = "", benchmark_root: str | Path = 
 
     annotations: list[AnnotationSpec] = []
     for row in raw.get("external_annotations", []) or []:
+        target_dir = _format_path(_resolve_placeholders(str(row["target_dir"])), fmt)
         source_dir_template = str(row["source_dir"])
         if "{protae_root}" in source_dir_template and protae_root is None:
-            raise RuntimeError(
-                "This registry's external_annotations reference the ProtAE annotation "
-                "tree but SABER_PROTAE_ROOT is not configured. Export SABER_PROTAE_ROOT "
-                "(external-method adapters + annotations, see docs/DATA.md) if you need "
-                "the protein-embedding Layer-2/3 evaluations, or remove the "
-                "external_annotations block otherwise."
-            )
+            packaged = data_root / "saber_benchmark" / "external_annotations" / str(row["dataset"])
+            source_dir = packaged if packaged.is_dir() else target_dir
+        else:
+            source_dir = _format_path(_resolve_placeholders(source_dir_template), fmt)
         annotations.append(
             AnnotationSpec(
                 dataset=str(row["dataset"]),
-                source_dir=_format_path(_resolve_placeholders(source_dir_template), fmt),
-                target_dir=_format_path(_resolve_placeholders(str(row["target_dir"])), fmt),
+                source_dir=source_dir,
+                target_dir=target_dir,
                 filenames=tuple(str(x) for x in row.get("filenames", []) or ANNOTATION_FILES),
             )
         )
@@ -272,7 +269,7 @@ def prepare_benchmark_data(
                 if not source.exists():
                     action["skipped"] = True
                     action["reason"] = "source_missing"
-                elif target.exists() and not overwrite:
+                elif target.exists() and (not overwrite or source.samefile(target)):
                     action["skipped"] = True
                     action["reason"] = "target_exists"
                 elif dry_run:
