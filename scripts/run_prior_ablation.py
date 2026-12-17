@@ -112,8 +112,9 @@ def _build_config(
     device: str,
     target_fraction: float,
     missing_fraction: float,
+    trainable_features: bool,
 ) -> dict[str, Any]:
-    """Main-campaign saber config with ONLY the PLM input swapped (dim + path)."""
+    """Configure the prior and feature-training protocol for one benchmark fit."""
     cfg = _base_config(
         run_name=run_name,
         run_root=root,
@@ -135,7 +136,7 @@ def _build_config(
     # Default protocol (Table S5 sequence-prior block): frozen features and a
     # single learning rate, shared by every row of the table. --trainable-features
     # switches to the fine-tuned protocol used by the gene-prior block.
-    cfg["model"]["trainable_protein_features"] = bool(trainable_features)
+    cfg["model"]["trainable_protein_features"] = trainable_features
     cfg["training"]["lr_mult_protein_features"] = 1.0
     cfg["training"]["lr_mult_protein_encoder"] = 1.0
     return cfg
@@ -207,6 +208,7 @@ def materialize(
                     feature_cache=feat, dim=dim, seed=seed, epochs=epochs,
                     batch_size=batch_size, device=device,
                     target_fraction=0.10, missing_fraction=0.50,
+                    trainable_features=trainable_features,
                 )
                 imp_cfg_path = configs_dir / plm_label / "imputation" / f"{imp_name}.yaml"
                 imp_manifest = root / "runs" / imp_name / "artifact_manifest.json"
@@ -227,6 +229,7 @@ def materialize(
                     feature_cache=feat, dim=dim, seed=seed, epochs=epochs,
                     batch_size=batch_size, device=device,
                     target_fraction=0.05, missing_fraction=0.50,
+                    trainable_features=trainable_features,
                 )
                 exp_cfg_path = configs_dir / plm_label / "expansion" / f"{exp_name}.yaml"
                 exp_manifest = root / "runs" / exp_name / "artifact_manifest.json"
