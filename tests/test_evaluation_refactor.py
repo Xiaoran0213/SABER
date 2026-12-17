@@ -176,6 +176,7 @@ def test_expansion_and_protein_embedding_evaluators(tmp_path: Path) -> None:
         eval_target_mask=np.ones_like(x_target, dtype=np.uint8),
         pred_target__saber=x_target + 0.1,
         x_true_train=np.asarray([[1, 2], [2, 3], [3, 4], [4, 5]], dtype=np.float32),
+        observed_mask_train=np.asarray([[1, 0]] * 4, dtype=np.uint8),
         pred_train__saber=np.asarray([[1, 2], [2, 3], [3, 4], [4, 5]], dtype=np.float32),
     )
     np.savez_compressed(
@@ -198,6 +199,7 @@ def test_expansion_and_protein_embedding_evaluators(tmp_path: Path) -> None:
     labels_csv.write_text("protein_id,label_id\nP1,A\nP2,B\nP3,A\n", encoding="utf-8")
 
     exp = evaluate_expansion_manifest(manifest, tmp_path / "eval_exp")
+    assert exp["results"]["cell_mean"]["mae_target"] == 0.0
     prot = evaluate_protein_embedding_manifest(manifest, tmp_path / "eval_prot", labels_csv=labels_csv)
     assert exp["results"]["saber"]["n_target"] == 4
     assert (tmp_path / "eval_exp" / "source_expansion_per_protein.csv").exists()

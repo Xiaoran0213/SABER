@@ -126,9 +126,12 @@ def compute_expansion_evaluation(manifest_path: str | Path) -> dict[str, Any]:
             predictions[method] = np.asarray(data[key], dtype=np.float32)
             method_kinds[method] = "reference" if method in reference_methods else "model"
         if "x_true_train" in data.files and x_true.shape[1] > 0:
-            predictions["cell_mean"] = _cell_mean_baseline(data["x_true_train"], x_true.shape[1])
+            x_train = data["x_true_train"]
+            if "observed_mask_train" in data.files:
+                x_train = np.where(data["observed_mask_train"], x_train, np.nan)
+            predictions["cell_mean"] = _cell_mean_baseline(x_train, x_true.shape[1])
             method_kinds["cell_mean"] = "baseline"
-            predictions["protein_mean"] = _protein_mean_baseline(data["x_true_train"], x_true.shape[1])
+            predictions["protein_mean"] = _protein_mean_baseline(x_train, x_true.shape[1])
             method_kinds["protein_mean"] = "baseline"
 
     results = {

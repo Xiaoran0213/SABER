@@ -417,7 +417,13 @@ def materialize_full_benchmark(
     specs = {spec.dataset: spec for spec in registry.datasets}
     plm_features_path = Path(plm_features or _default_plm_features()).resolve()
     plm_ids_path = Path(plm_ids or _default_plm_ids()).resolve()
-    plm_cache_dir_path = Path(plm_cache_dir or _esm2_cache_dir_fn()).resolve()
+    archived_features = benchmark_root_path / "esm2_650m"
+    if plm_cache_dir:
+        plm_cache_dir_path = Path(plm_cache_dir).resolve()
+    elif archived_features.is_dir():
+        plm_cache_dir_path = archived_features
+    else:
+        plm_cache_dir_path = _esm2_cache_dir_fn().resolve()
 
     configs_dir = root_path / "configs"
     commands_dir = root_path / "commands"

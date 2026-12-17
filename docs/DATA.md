@@ -67,6 +67,8 @@ enrichment. Empty scores indicate unavailable or ambiguous matches.
   script `scripts/case_study/build_brunner_inputs.py` takes the original
   DIA-NN output, sequence embeddings, annotations and cell scores as inputs.
 
+The four benchmark datasets and LFQ use the aligned ESM-2 arrays in `saber_benchmark/esm2_650m/`. These arrays match the features in the archived fits. Table S5 uses its own reference extraction under `precomputed_plm/esm2_650m/`.
+
 ## Input contract
 
 - `adata.X`: cells × proteins. Finite entries are observed.

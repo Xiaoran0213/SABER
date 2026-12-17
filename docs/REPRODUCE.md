@@ -54,6 +54,8 @@ The data package includes the aligned Woo matrix and all 20 fixed masks. The sen
 
 ## Main benchmark campaign (Fig. 3, Fig. 4 and supplementary benchmarks)
 
+The benchmark uses the archived input vectors in `saber_benchmark/esm2_650m/`. The prior-choice comparison uses the separately extracted vectors in `precomputed_plm/`. Both are included in the data release.
+
 ```bash
 python scripts/run_all.py --tag main --seeds 42,123,2024,2025,7,2026,2027,2028,2029,2030
 python scripts/run_all.py --tag grid --seeds 42,123,2024,2025,7,2026,2027,2028,2029,2030 --missingness-grid

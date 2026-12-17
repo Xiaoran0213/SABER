@@ -418,6 +418,7 @@ def train_expansion(cfg: SaberConfig, command: str = "") -> Path:
         "eval_target_mask": np.asarray(full_data.observed_mask[:, target_idx], dtype=np.uint8),
         "pred_target__saber": np.asarray(heldout_pred, dtype=np.float32),
         "x_true_train": np.asarray(full_data.x_true[:, train_idx], dtype=np.float32),
+        "observed_mask_train": np.asarray(train_data.observed_mask, dtype=np.uint8),
         "pred_train__saber": np.asarray(train_pred, dtype=np.float32),
         "scale_mode": np.asarray(str(full_data.scale_info.get("mode", "none"))),
         "scale_center": np.asarray(full_data.scale_info.get("center", []), dtype=np.float32),
