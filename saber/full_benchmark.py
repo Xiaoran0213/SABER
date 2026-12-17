@@ -56,8 +56,6 @@ MNAR_LEVELS = (0.00, 0.25, 0.50, 0.75, 1.00)
 SEQUENCE_HOLDOUT_DATASETS = ("Derks_2022", "Specht_2019", "Huffman_2023_melanoma_HEK")
 SEQUENCE_ID_THRESHOLDS = (0.30, 0.50, 0.70)
 SEQUENCE_HOLDOUT_FRACTIONS = (0.05, 0.10, 0.20, 0.40)
-def _cluster_dir() -> Path:
-    return _outputs_root_fn() / "expansion_cluster_holdout" / "clusters"
 SEED = 42
 DATASET_PLM_CACHE_NAMES = {
     "Specht_2019": "Specht_2019",
@@ -601,10 +599,9 @@ def materialize_full_benchmark(
                 manifest_path = add_train_job("proteome_expansion", dataset, condition, cfg, "train-expansion", f"expansion/{run_name}")
                 task_manifests["proteome_expansion"].append(str(manifest_path.resolve()))
 
-    # §2 sequence-cluster holdout (optional): leakage-controlled expansion on human
-    # datasets. Holds out whole MMseqs2 sequence-identity clusters so close homologs
-    # of the target proteins also leave training (defends the zero-shot claim).
+    # Hold out whole MMseqs2 clusters in the three human benchmark datasets.
     if sequence_holdout:
+        local_clusters = _outputs_root_fn() / "expansion_cluster_holdout" / "clusters"
         for dataset in SEQUENCE_HOLDOUT_DATASETS:
             if dataset not in specs:
                 continue
@@ -612,10 +609,12 @@ def materialize_full_benchmark(
             data_path, feature_cache_path = prepared_for_dataset(dataset)
             for id_thr in SEQUENCE_ID_THRESHOLDS:
                 id_tag = f"id{int(round(id_thr * 100)):02d}"
-                tsv = _cluster_dir() / f"{dataset}_{id_tag}_cluster.tsv"
+                name = f"{dataset}_{id_tag}_cluster.tsv"
+                tsv = local_clusters / name
                 if not tsv.exists():
-                    print(f"[full_benchmark] WARNING: missing cluster TSV {tsv}; skipping sequence holdout {dataset} {id_tag}", flush=True)
-                    continue
+                    tsv = benchmark_root_path / "sequence_clusters" / name
+                if not tsv.is_file():
+                    raise FileNotFoundError(f"Sequence hold-out requires {name} in {tsv.parent} or {local_clusters}.")
                 for target_fraction in SEQUENCE_HOLDOUT_FRACTIONS:
                     for condition in ("saber", "no_plm"):
                         run_name = f"{dataset}_seq_{id_tag}_hold{_fmt_fraction(target_fraction)}_{_condition_label(condition)}"

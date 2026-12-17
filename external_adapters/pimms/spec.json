@@ -4,8 +4,8 @@
   "method_type": "imputation",
   "dependencies": {
     "conda_channels": ["conda-forge", "defaults"],
-    "conda_packages": ["python=3.9", "numpy", "pandas", "scikit-learn"],
-    "pip_packages": ["torch", "pimms-learn"]
+    "conda_packages": ["python=3.10", "numpy", "pandas", "scikit-learn"],
+    "pip_packages": ["torch==2.8.0", "pimms-learn==0.5.0"]
   },
   "notes": "PIMMS (Proteomics IMputation Modeling System) supports DAE, VAE, and CF models"
 }

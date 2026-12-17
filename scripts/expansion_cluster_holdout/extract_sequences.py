@@ -1,24 +1,23 @@
 #!/usr/bin/env python3
 """Extract per-dataset protein FASTA from the human proteome, by UniProt accession.
 
-Reads protein accessions from each dataset's prepared h5ad (var_names) and pulls
-sequences from the human reference proteome FASTA. Writes <ds>.fasta for mmseqs2.
-Reports coverage (how many dataset proteins are found in the reference).
+Reads the accessions of the aligned benchmark proteins and writes one FASTA
+per dataset for MMseqs2.
 """
 from __future__ import annotations
 
 import argparse
-import re
 import sys
 from pathlib import Path
 
 import anndata as ad
+import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
-from saber.paths import data_root, outputs_root  # noqa: E402
+from saber.full_benchmark import DATASET_PLM_CACHE_NAMES, SEQUENCE_HOLDOUT_DATASETS  # noqa: E402
+from saber.paths import data_root, esm2_cache_dir, outputs_root  # noqa: E402
 
-PREP = outputs_root() / "paper_benchmark_20260709_5seed" / "seeds" / "seed42" / "prepared_inputs"
 HUMAN_FASTA = data_root() / "Pretrained_embeddings" / "UP000005640_9606.fasta"
 OUT = outputs_root() / "expansion_cluster_holdout" / "fasta"
 
@@ -48,7 +47,8 @@ def parse_fasta_accessions(fasta: Path):
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--datasets", default="Derks_2022,Specht_2019,Huffman_2023_melanoma_HEK,Dou_2019,Woo_2021")
+    ap.add_argument("--datasets", default=",".join(SEQUENCE_HOLDOUT_DATASETS))
+    ap.add_argument("--prepared-root", type=Path, help="Read protein IDs from prepared <dataset>/<dataset>.h5ad matrices")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -61,12 +61,14 @@ def main() -> None:
 
     for ds in args.datasets.split(","):
         ds = ds.strip()
-        h5 = PREP / ds / f"{ds}.h5ad"
-        if not h5.exists():
-            print(f"[{ds}] SKIP (no prepared h5ad: {h5})")
-            continue
-        a = ad.read_h5ad(h5)
-        ids = [str(x) for x in a.var_names]
+        if args.prepared_root is not None:
+            matrix = ad.read_h5ad(args.prepared_root / ds / f"{ds}.h5ad", backed="r")
+            ids = list(map(str, matrix.var_names))
+            matrix.file.close()
+        else:
+            cache = DATASET_PLM_CACHE_NAMES.get(ds, ds)
+            ids = np.load(esm2_cache_dir() / f"{cache}_protein_ids.npy", allow_pickle=True).astype(str)
+        ids = list(dict.fromkeys(ids))
         found = [x for x in ids if x in ref]
         miss = [x for x in ids if x not in ref]
         out_fa = OUT / f"{ds}.fasta"

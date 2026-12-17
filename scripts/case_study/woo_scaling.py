@@ -13,6 +13,7 @@ import pandas as pd
 from saber.cli import _build_model
 from saber.config import DataConfig, MissingConfig, ModelConfig, SaberConfig, TrainingConfig
 from saber.data import _scale_matrix, load_data_bundle
+from saber.evaluate.imputation import _cell_mean_baseline
 from saber.external_methods import (build_external_command, _adapter_input_columns, _expand_reduced_prediction_csv,
                                     _read_csv_matrix, _write_csv_matrix)
 from saber.metrics import pearson
@@ -21,7 +22,7 @@ from saber.paths import data_root
 from saber.train import predict_all, set_seed, train_model
 
 SEEDS = (42, 123, 2024, 2025, 7, 2026, 2027, 2028, 2029, 2030)
-METHODS = ("saber", "noplm", "pimms_dae", "pimms_vae", "omicsgmf", "knn")
+METHODS = ("saber", "noplm", "pimms_dae", "pimms_vae", "omicsgmf", "knn", "cell_mean")
 
 
 def external_prediction(method, seed, observed):
@@ -60,6 +61,8 @@ def evaluate(source, seed, masking, method, scaling):
         model = _build_model(cfg, data)
         fit = train_model(model, data, cfg.training, seed)
         pred, _, _ = predict_all(model, data.x_input, fit.device)
+    elif method == "cell_mean":
+        pred = _cell_mean_baseline(observed, visible)
     else:
         pred = external_prediction(method, seed, observed)
     values = []

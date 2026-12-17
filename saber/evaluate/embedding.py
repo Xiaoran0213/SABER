@@ -47,7 +47,7 @@ def evaluate_embedding_manifest(manifest_path: str | Path, outdir: str | Path, s
             "metric_contract": {
                 "cell_metrics": "ARI/NMI/purity use KMeans clusters against cell-type labels; ASW uses cell-type labels directly.",
                 "batch_metrics": "ARI/NMI/purity use KMeans clusters against batch labels; ASW/kBET/iLISI summarize batch structure.",
-                "interpretation": "Cell embedding is supportive representation evidence, not a dedicated batch-correction superiority claim.",
+                "interpretation": "The scores summarize cell-type separation and batch mixing in the embedding.",
             },
             "results": results,
         },

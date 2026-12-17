@@ -59,11 +59,13 @@ enrichment. Empty scores indicate unavailable or ambiguous matches.
   EasySCP_liver_features.npz` (ESM-2 650M), `markers/` (canonical / hss /
   zonated tier tables + `*_targets.txt` hold-out lists + `axis_targets.txt`).
   These are built from the Zenodo/PRIDE download during dataset onboarding.
-- `$SABER_DATA_ROOT/brunner2022/` — raw DIANN output
-  (`DIANN1.8_SingleCells_CellCycle/`), `brunner_esm2_650m.npy`,
-  `brunner_derisk2_results.csv` (AC↔gene + degron flags),
-  `brunner_cc_score.npy`. `scripts/case_study/build_brunner_inputs.py`
-  rebuilds `prepared/` and `markers/` from these.
+- `$SABER_DATA_ROOT/brunner2022/` contains the prepared expression matrix
+  (`prepared/Brunner2022.h5ad`, 434 HeLa cells × 2,137 proteins), the aligned
+  ESM-2 features, marker lists and the accession-to-gene annotation table.
+  The matrix includes the cell-cycle score in `obs.cell_cycle_score`.
+  Use these files directly for Fig. 5e–h. The optional upstream preparation
+  script `scripts/case_study/build_brunner_inputs.py` takes the original
+  DIA-NN output, sequence embeddings, annotations and cell scores as inputs.
 
 ## Input contract
 

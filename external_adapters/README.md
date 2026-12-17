@@ -32,29 +32,21 @@ Cell-mean and protein-mean baselines are implemented directly in the
    conda env create -f external_adapters/scprotein/environment.yml
    ```
 
-2. Clone the upstream repositories into one directory and, where needed,
-   install them into the matching environment:
+2. From the SABER checkout, clone the two upstream repositories and check out
+   the commits listed above. The PIMMS environment installs pimms-learn 0.5.0.
+   Install the R package from the omicsGMF checkout.
 
    ```bash
-   mkdir external_repos && cd external_repos
-   git clone https://github.com/RasmussenLab/pimms.git        # pip install pimms-learn already in env
-   git clone https://github.com/statOmics/omicsGMF.git
-   conda run -n r_omicsgmf Rscript -e 'devtools::install("omicsGMF")'
-   # scPROTEIN is installed from PyPI (scprotein==1.1.1) by its environment.yml
+   export SABER_EXTERNAL_REPOS="$PWD/external_repos"
+   mkdir -p "$SABER_EXTERNAL_REPOS"
+   git clone https://github.com/RasmussenLab/pimms.git "$SABER_EXTERNAL_REPOS/pimms"
+   git -C "$SABER_EXTERNAL_REPOS/pimms" checkout 327a431a
+   git clone https://github.com/statOmics/omicsGMF.git "$SABER_EXTERNAL_REPOS/omicsgmf"
+   git -C "$SABER_EXTERNAL_REPOS/omicsgmf" checkout 95d6026
+   conda run -n r_omicsgmf Rscript -e 'remotes::install_local(file.path(Sys.getenv("SABER_EXTERNAL_REPOS"), "omicsgmf"), upgrade="never")'
    ```
 
-3. Point SABER at the clones (the adapters themselves are found in this
-   directory automatically):
-
-   ```bash
-   export SABER_EXTERNAL_REPOS=$PWD/external_repos
-   ```
-
-   The harness passes the repository directory to every adapter as
-   `--repo` and as the `EXTERNAL_REPO` environment variable; adapters use
-   it only as a fallback import path.
-
-4. Check the installation:
+3. Check the installation:
 
    ```bash
    saber list-external-methods --check

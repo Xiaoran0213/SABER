@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
-"""Run MMseqs2 sequence-identity clustering for the §2 cluster-holdout datasets.
+"""Cluster the extracted human benchmark sequences by identity with MMseqs2.
 
-For each human dataset x identity threshold, produces a TSV mapping
-accession -> cluster_representative (UniRef-style: --min-seq-id + 0.8 mutual coverage).
-This is the field-standard "sequence-cluster" definition (CD-HIT/MMseqs2), replacing
-the degenerate ESM-2 cosine clustering.
-
-Requires mmseqs2 (env: `mmseqs`). Run AFTER extract_sequences.py.
+Each output TSV lists the representative and member of each cluster.
 """
 from __future__ import annotations
 
 import argparse
 import subprocess
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-FASTA_DIR = REPO / "outputs" / "expansion_cluster_holdout" / "fasta"
-OUT_DIR = REPO / "outputs" / "expansion_cluster_holdout" / "clusters"
-DATASETS = ["Derks_2022", "Specht_2019", "Huffman_2023_melanoma_HEK"]
-THRESHOLDS = [0.30, 0.50, 0.70]  # sequence identity
+sys.path.insert(0, str(REPO))
+from saber.full_benchmark import SEQUENCE_HOLDOUT_DATASETS, SEQUENCE_ID_THRESHOLDS  # noqa: E402
+from saber.paths import outputs_root  # noqa: E402
+
+FASTA_DIR = outputs_root() / "expansion_cluster_holdout" / "fasta"
+OUT_DIR = outputs_root() / "expansion_cluster_holdout" / "clusters"
 COVERAGE = 0.80  # mutual (bidirectional) coverage, --cov-mode 0
 
 
@@ -58,12 +56,11 @@ def main() -> None:
     args = ap.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    for ds in DATASETS:
+    for ds in SEQUENCE_HOLDOUT_DATASETS:
         fa = FASTA_DIR / f"{ds}.fasta"
         if not fa.exists() or fa.stat().st_size == 0:
-            print(f"[{ds}] SKIP (no FASTA)")
-            continue
-        for tid in THRESHOLDS:
+            raise FileNotFoundError(f"Missing or empty FASTA {fa}. Run extract_sequences.py first.")
+        for tid in SEQUENCE_ID_THRESHOLDS:
             tag = f"id{int(round(tid*100)):02d}"
             prefix = OUT_DIR / f"{ds}_{tag}"
             tsv = run_mmseqs(fa, prefix, tid, args.mmseqs, args.threads)

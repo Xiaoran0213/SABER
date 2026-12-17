@@ -50,24 +50,19 @@ python "$analysis" score --targets "$run/targets/targets.csv" \
 
 ## Woo scaling sensitivity
 
-The data package includes the aligned Woo matrix and all 20 fixed masks. The sensitivity tables give archived benchmark scores alongside CPU refits using the two scaling procedures. Run all six methods with `python scripts/case_study/woo_scaling.py --scaling natural --out outputs/woo_natural.csv` and `python scripts/case_study/woo_scaling.py --scaling visible-only --out outputs/woo_visible.csv`. For a standalone model check use `--methods saber --seeds 42 --masking 80`. External methods use their adapter environments.
+The data package includes the aligned Woo matrix and all 20 fixed masks. The sensitivity tables give the archived benchmark scores and the scores under each scaling procedure for the six methods in Fig. 3a and PIMMS-VAE. Run `python scripts/case_study/woo_scaling.py --scaling natural --out outputs/woo_natural.csv` and repeat with `--scaling visible-only --out outputs/woo_visible.csv`. For a single SABER fit use `--methods saber --seeds 42 --masking 80`. External methods use their adapter environments.
 
 ## Main benchmark campaign (Fig. 3, Fig. 4 and supplementary benchmarks)
 
 ```bash
-python scripts/run_all.py --tag review --seeds 42,123,2024,2025,7,2026,2027,2028,2029,2030 \
-       --missingness-grid --sequence-holdout        # SLURM farm: train -> externals -> collect
-python scripts/plot_all.py --run paper_benchmark_<date>_review \
-       --grid-run paper_benchmark_<date>_review_grid
+python scripts/run_all.py --tag main --seeds 42,123,2024,2025,7,2026,2027,2028,2029,2030
+python scripts/run_all.py --tag grid --seeds 42,123,2024,2025,7,2026,2027,2028,2029,2030 --missingness-grid
+python scripts/run_all.py --tag sequence --seeds 42,123,2024,2025,7 --sequence-holdout
 ```
 
-- `run_all.py` materializes one job per (seed × dataset × task × condition)
-  and submits a farm; the collect stage writes
-  `<run>/source_data/source_metrics_long.csv`.
-- The missingness-grid arm (`--missingness-grid`) and the sequence-cluster
-  hold-out arm (`--sequence-holdout`) go into a sibling `<run>_grid` tree.
-  Point `--grid-run` at it for campaign summaries.
-- The sequence arm needs MMseqs2 clusters first:
+- Each command prepares configs and job lists under `$SABER_OUTPUTS_ROOT/paper_benchmark_<date>_<tag>/`. Add `--submit` to run the jobs on SLURM. The collection step writes `source_data/source_metrics_long.csv` in each campaign directory.
+- The sequence campaign uses the five seeds in Supplementary Fig. S3. Its matched per-run scores are in `results/source_data/manuscript/Supplementary/paired/S3_matched_reference_check.csv`. Average the three identity thresholds within each seed before summarizing across the five seeds.
+- The sequence arm uses the nine MMseqs2 assignments in `saber_benchmark/sequence_clusters/` in the data archive. To regenerate them from the released sequences, run the following commands. Locally generated assignments take precedence.
 
 ```bash
 python scripts/expansion_cluster_holdout/extract_sequences.py
@@ -100,15 +95,13 @@ The external adapters have their own environment requirements in [external_adapt
 ## Prior-choice ablation (Table S5)
 
 ```bash
-python scripts/build_scgpt_gene_cache.py             # scGPT gene prior cache
 python scripts/run_prior_ablation.py materialize   # generate plan + jobs
 bash <plan_root>/submit_prior_ablation.sh            # SLURM
 python scripts/run_prior_ablation.py collect   --root <plan_root>
 python scripts/run_prior_ablation.py compare --root <plan_root>
 ```
 
-SaProt additionally needs `SABER_SAPROT_TOKENS` (foldseek structure-token TSV;
-see `docs/DATA.md`).
+The data archive includes the prior caches used for training. To rebuild the scGPT gene cache, run `python scripts/build_scgpt_gene_cache.py`. To rebuild the SaProt cache, set `SABER_SAPROT_TOKENS` to the Foldseek structure-token TSV (see `docs/DATA.md`).
 
 
 The default updates sequence-derived features for proteins observed during training. ESM-2 is used only for feature extraction. The frozen-feature blocks of Table S5 explicitly use fixed features.

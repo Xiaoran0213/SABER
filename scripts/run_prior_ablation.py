@@ -1,36 +1,10 @@
 #!/usr/bin/env python
-"""Materialize + collect + compare the SABER PLM input-prior ablation.
+"""Compare protein priors on 50% imputation and 5% protein hold-out.
 
-Which PLM is the best protein-encoder input prior for SABER? Compares the
-registered PLMs on imputation (miss50) + proteome expansion (holdout5, where
-the prior contributes most), 5 seeds, on the benchmark datasets:
-
-    esm2_650m  (1280d, esm2)  -- REFERENCE: read from the finished 5-seed campaign
-    esm2_150m  ( 640d, esm2)  -- new runs (size ablation partner to 650M)
-    prot_t5_xl (1024d, t5)    -- new runs
-    prot_bert  (1024d, bert)  -- new runs
-    ankh_large (1536d, ankh)  -- new runs
-
-Self-contained and additive: it imports ``_base_config`` / ``prepare_aligned_inputs``
-/ the eval functions READ-ONLY and overrides only the PLM input path + feature dim.
-It edits NO core code (model.py / config.py / full_benchmark.py / evaluate/ / cli.py).
-
-Usage
------
-  # 1) materialize configs + commands + slurm (no submission):
-  conda run -n saber python scripts/run_prior_ablation.py materialize [--smoke]
-  # 2) collect metrics after runs finish (reads my runs + 650M campaign CSV):
-  conda run -n saber python scripts/run_prior_ablation.py collect --root <root>
-  # 3) build the comparison table + figure:
-  conda run -n saber python scripts/run_prior_ablation.py compare --root <root>
-
-Modes
------
-  materialize  prepare inputs, write configs/commands/slurm/plan + HANDOFF.
-  smoke        materialize a tiny subset (1 dataset, 1 seed, 5 epochs, cpu) AND
-               run it end-to-end, to prove every PLM dim trains + evaluates.
-  collect      evaluate every run manifest, merge with 650M reference rows.
-  compare      build mean+-SD + paired-Wilcoxon table + figure from collected CSV.
+Use materialize to prepare training runs, collect to score them, and compare to
+write the summary table and figure. The default fits each prior, including
+ESM-2 650M, on the same five seeds. Use --trainable-features with materialize
+for the trainable-feature protocol. The smoke command runs a small CPU fit.
 """
 
 from __future__ import annotations
@@ -46,11 +20,7 @@ from typing import Any
 
 import yaml
 
-# Read-only reuse of the main campaign's config builder + data prep + registry.
-# Same module the 5-seed campaign uses -> hyperparams are byte-identical to the
-# main campaign's saber condition; we override ONLY protein_feature_dim + path.
-import sys as _sys  # noqa: E402
-_sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # resolve `saber` from this checkout, not the env
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from saber.full_benchmark import (
     DATASET_PLM_CACHE_NAMES,
     NON_LFQ_DATASETS,
@@ -69,15 +39,14 @@ DEFAULT_SEEDS = (42, 123, 2024, 2025, 7)
 DEFAULT_CONDA_ENV = "saber"
 DATE = datetime.datetime.now().strftime("%Y%m%d")
 
-# (label, cache_subdir, dim, family, role).  role: "reference" = read 650M from
-# the finished campaign, do NOT train; "new" = generate train jobs here.
+# Cache directory, feature dimension, model family and reference designation for each prior.
 PLMS: list[tuple[str, str, int, str, str]] = [
     (label, label, spec["dim"], spec["family"],
      "reference" if label == REFERENCE_PLM else "new")
     for label, spec in PLM_REGISTRY.items()
 ]
 
-# 650M reference rows are read from the finished main 5-seed campaign.
+# Optional archived reference for plans that omit ESM-2 650M.
 CAMPAIGN_650M_CSV = (
     _outputs_root() / "paper_benchmark_20260709_5seed" / "source_data" / "source_metrics_long.csv"
 )
@@ -311,7 +280,7 @@ def materialize(
     }
     if not dry_run:
         (root / "prior_ablation_plan.json").write_text(json.dumps(plan, indent=2))
-        _write_handoff(root=root, plan=plan)
+        _write_run_notes(root=root, plan=plan)
     return plan
 
 
@@ -436,62 +405,27 @@ def _write_submit_script(
     path.chmod(0o755)
 
 
-def _write_handoff(*, root: Path, plan: dict[str, Any]) -> None:
-    new_plms = plan["new_plms_trained"]
-    conda_env = plan.get("conda_env", DEFAULT_CONDA_ENV)
-    n = plan["n_train_jobs"]
-    shards = plan.get("shards", 8)
-    # ~11 min/job average (main-campaign observed). Sequential = 1 GPU; sharded
-    # = `shards` GPUs, one shard each.
-    hours_seq = n * 11 / 60.0
-    hours_par = hours_seq / max(1, shards)
-    text = f"""# SABER PLM input-prior ablation plan
+def _write_run_notes(*, root: Path, plan: dict[str, Any]) -> None:
+    alignment = plan["alignment_check"]
+    alignment_note = ("Aligned protein counts agree across the selected priors." if alignment["consistent"]
+                      else "Differences in aligned protein counts: " + json.dumps(alignment["problems"]))
+    text = f"""# SABER prior comparison
 
-Root: `{plan["root"]}`
-Date: {plan["date"]}  |  seeds: {plan["seeds"]}  |  epochs: {plan["epochs"]}
+Priors: {", ".join(plan["new_plms_trained"])}
+Datasets: {", ".join(plan["datasets"])}
+Seeds: {", ".join(map(str, plan["seeds"]))}
+Epochs per fit: {plan["epochs"]}
 
-## What this is
-PLM input-prior choice for SABER. 5 PLMs compared on imputation
-(miss50) + proteome expansion (holdout5):
-- **esm2_650m** (1280d) = REFERENCE, read from the finished 5-seed campaign
-  `{plan["reference_650m_csv"]}` (saber condition, miss50 + holdout5, all 6 datasets x 5 seeds).
-- **{", ".join(new_plms)}** = NEW runs materialized here.
+The {plan["n_train_jobs"]} fits cover 50% masking and 5% protein hold-out.
+{alignment_note} Per-dataset counts and paths are in `prior_ablation_plan.json`.
 
-New train jobs: **{n}** = {len(new_plms)} PLMs x {len(plan["datasets"])} datasets x {len(plan["seeds"])} seeds x 2 tasks.
-Conda environment for generated commands: `{conda_env}`.
+To submit the jobs on SLURM, run `bash {shlex.quote(plan["submit_script"])}`.
+After training, run the following commands in the {plan["conda_env"]} environment.
 
-## Alignment / fairness
-{("- Cross-PLM kept-protein counts are CONSISTENT per dataset (fair comparison)." if plan['alignment_check']['consistent'] else "- WARNING: cross-PLM kept-protein counts DIFFER per dataset: " + json.dumps(plan['alignment_check']['problems']) + " -- investigate before trusting the comparison.")}
-- Configs built via `saber.full_benchmark._base_config` (same as main campaign); ONLY
-  `model.protein_feature_dim` + `data.protein_features_path` differ per PLM. All other
-  hyperparams byte-identical to the main campaign's saber condition. seed->mask mapping
-  identical -> paired comparison across PLMs.
-- See `prior_ablation_plan.json` (full job list + manifest paths + alignment report).
-
-## Submit (does NOT auto-submit; user decides)
-  bash {plan["root"]}/submit_prior_ablation.sh
-Sharded-sequential train ({shards} shards = {shards} GPUs; stat QoS caps
-submitted-job COUNT at 100, so an array is rejected -- shards keep the submit
-count low) -> collect+compare job. Estimated wall-clock:
-~{hours_par:.0f}h on {shards} GPUs / ~{hours_seq:.0f}h on 1 GPU.
-Edit `slurm/train_seq_part*.sbatch` or re-run with `--shards N` to change parallelism.
-Monitor: `squeue`; logs: `logs/slurm/priorabl_p*_*.out`.
-
-## After it finishes
-  conda run -n {conda_env} python scripts/run_prior_ablation.py collect  --root {plan["root"]}
-  conda run -n {conda_env} python scripts/run_prior_ablation.py compare --root {plan["root"]}
-Outputs: `source_data/prior_ablation_long.csv`, `prior_ablation_table.csv`,
-`prior_ablation_figure.png/.pdf`, `CONCLUSION.md`.
-
-## Caveats
-- 650M rows come from the main campaign (current code, includes plm_ridge/plm_knn) ->
-  comparable to the new runs.
-- prot_bert & prot_t5_xl both 1024d -> isolates family-at-equal-dim; ankh 1536d is the
-  largest dim (does bigger help?).
-- Expansion absolute rho is low (Specht holdout5 ~0.030, Derks_2022 ~0.177); PLM gaps may
-  be small -- present honestly (mean+-SD + paired Wilcoxon), do not oversell.
+    python scripts/run_prior_ablation.py collect --root {shlex.quote(plan["root"])}
+    python scripts/run_prior_ablation.py compare --root {shlex.quote(plan["root"])}
 """
-    (Path(root) / "HANDOFF_AGENT6.md").write_text(text)
+    (root / "RUN_NOTES.md").write_text(text)
 
 
 # --------------------------------------------------------------------------- #
@@ -807,19 +741,16 @@ def _conclusion(table_rows, wilcoxon_rows, plm_order) -> str:
             exp_agg[plm] = mean(m)
     if exp_agg:
         best_exp = max(exp_agg, key=exp_agg.get)
-        lines.append("## One-line conclusion")
-        line = (
-            f"On expansion (PLM contributes most), best prior = **{best_exp}** "
-            f"({exp_agg[best_exp]:.4f}); "
-            f"ESM-2 650M = {exp_agg.get('esm2_650m', float('nan')):.4f}."
-        )
+        lines.append("## Expansion across datasets")
+        line = f"{best_exp} had the highest mean per-protein correlation ({exp_agg[best_exp]:.4f})."
+        if "esm2_650m" in exp_agg and best_exp != "esm2_650m":
+            line += f" ESM-2 650M reached {exp_agg['esm2_650m']:.4f}."
         if "esm2_650m" in exp_agg and "esm2_150m" in exp_agg:
             size_eff = exp_agg["esm2_650m"] - exp_agg["esm2_150m"]
             line += f" ESM-2 size effect (650M - 150M) on expansion = {size_eff:+.4f}."
         lines.append(line)
     lines.append("")
-    lines.append("_Auto-generated by `scripts/run_prior_ablation.py compare`. "
-                 "Absolute expansion rho is low; treat rankings with the paired Wilcoxon table._")
+    lines.append("_Generated by `scripts/run_prior_ablation.py compare`._")
     return "\n".join(lines) + "\n"
 
 
@@ -869,7 +800,7 @@ def main() -> None:
     p_mat.add_argument("--device", default="auto")
     p_mat.add_argument("--conda-env", default=DEFAULT_CONDA_ENV)
     p_mat.add_argument("--plms", default="", help="comma list subset of new PLMs (default: all)")
-    p_mat.add_argument("--datasets", default="", help="comma list subset (default: all 6 NON_LFQ)")
+    p_mat.add_argument("--datasets", default="", help="comma-separated datasets (default: the four non-LFQ benchmarks)")
     p_mat.add_argument("--train-partition", default="stat")
     p_mat.add_argument("--shards", type=int, default=8,
                        help="#parallel sequential SLURM jobs (= #GPUs). stat QoS caps "

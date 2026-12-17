@@ -49,9 +49,6 @@ def main() -> None:
     parser.add_argument("--device", default="auto")
     parser.add_argument("--train-partition", default="stat")
     parser.add_argument("--external-partition", default="stat")
-    # Robustness arms (0723 plan §1/§2). TURN THESE ON for the final frozen+uniform
-    # re-run so the missingness grid + sequence-cluster holdout are produced in the
-    # same campaign and flow into source_metrics_long.csv. Off = plain main benchmark.
     parser.add_argument("--missingness-grid", action="store_true",
                         help="add full missing-fraction x MNAR-share imputation grid (supp)")
     parser.add_argument("--sequence-holdout", action="store_true",
